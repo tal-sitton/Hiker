@@ -713,7 +713,13 @@ function selectHike(hikeId, moveMap = true, selectedMarker = null) {
         if (marker) {
             const markerColors = getMarkerColor(marker.hikeData.difficulty);
             marker.setIcon(createDifficultyIcon(markerColors, true));
-            marker.openPopup();
+            if (moveMap && hasValidCoords(hike)) {
+                // Until the fly ends the marker may still be inside a cluster,
+                // where Leaflet can't show its popup.
+                map.once('moveend', () => marker.openPopup());
+            } else {
+                marker.openPopup();
+            }
         }
     }
 }
