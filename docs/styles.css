@@ -208,6 +208,8 @@ input {
 }
 
 .filter-status {
+    /* Keeps the row the same height whether or not the reset button shows. */
+    min-height: 57px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -229,10 +231,6 @@ input {
 .filter-summary strong {
     color: var(--ink);
     font-weight: 700;
-}
-
-.summary-detail {
-    color: var(--ink-3);
 }
 
 .mobile-tabs {
@@ -1004,6 +1002,10 @@ footer a {
     .btn-reset,
     .sort-controls select {
         min-height: 40px;
+    }
+
+    .filter-status {
+        min-height: 61px;
     }
 
     .map-container {

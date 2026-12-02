@@ -419,13 +419,13 @@ function applyFilters() {
 
 function updateFilterSummary(lengthMin, lengthMax, selectedTags) {
     const activeFilters = (lengthMin > 0 ? 1 : 0) + (lengthMax < maxLength ? 1 : 0) + selectedTags.length;
+    document.getElementById('resetFilters').hidden = activeFilters === 0;
+    // One line only: the range and the chosen tags are already visible in the
+    // inputs and chips below, and a second line would make the sidebar jump.
     const summary = document.getElementById('filterSummary');
-    const rangeDetail = lengthMin > 0 || lengthMax < maxLength
-        ? `${lengthMin.toFixed(1)}–${lengthMax.toFixed(1)} ק"מ`
-        : '';
     summary.innerHTML = activeFilters === 0
         ? `<span>מוצגים כל <strong>${allHikes.length}</strong> המסלולים</span>`
-        : `<span><strong>${filteredHikes.length}</strong> מסלולים מתאימים</span><span class="summary-detail">${[rangeDetail, selectedTags.length === 1 ? 'תגית אחת' : selectedTags.length ? `${selectedTags.length} תגיות` : ''].filter(Boolean).join(', ')}</span>`;
+        : `<span><strong>${filteredHikes.length}</strong> מסלולים מתאימים</span>`;
 }
 
 // Reset filters
