@@ -124,6 +124,9 @@ async function loadHikes() {
             throw new Error('Failed to load hikes.json');
         }
         allHikes = await response.json();
+        // Names repeat in the data, so each hike gets a per-load id for
+        // selecting it in the list and on the map.
+        allHikes.forEach((hike, index) => { hike.id = index; });
         filteredHikes = [...allHikes];
 
         // Calculate max length
@@ -500,7 +503,7 @@ function displayHikes() {
 
     const sortedHikes = sortHikes(filteredHikes);
     hikesList.innerHTML = sortedHikes.map(hike => `
-        <li class="hike-row" onclick="selectHike('${hike.name.replace(/'/g, "\\'")}')" data-hike-name="${hike.name}">
+        <li class="hike-row" onclick="selectHike(${hike.id})" data-hike-id="${hike.id}">
             <span class="blaze ${getDifficultyClass(hike.difficulty)}" aria-hidden="true"></span>
             <div>
                 <div class="hike-item-title">${hike.name}</div>
@@ -645,7 +648,7 @@ function updateMap() {
 
             marker.hikeData = hike;
             marker.on('click', function () {
-                selectHike(hike.name, false, marker);
+                selectHike(hike.id, false, marker);
             });
 
             // Update URL when popup opens
@@ -686,8 +689,8 @@ function updateMap() {
 }
 
 // Select hike from list
-function selectHike(hikeName, moveMap = true, selectedMarker = null) {
-    const hike = selectedMarker?.hikeData || filteredHikes.find(h => h.name === hikeName);
+function selectHike(hikeId, moveMap = true, selectedMarker = null) {
+    const hike = selectedMarker?.hikeData || filteredHikes.find(h => h.id === hikeId);
     if (hike) {
         markers.forEach(marker => {
             const markerColors = getMarkerColor(marker.hikeData.difficulty);
@@ -696,9 +699,7 @@ function selectHike(hikeName, moveMap = true, selectedMarker = null) {
 
         // Highlight in list
         document.querySelectorAll('.hikes-list li').forEach(li => li.classList.remove('active'));
-        Array.from(document.querySelectorAll('li[data-hike-name]'))
-            .find(li => li.dataset.hikeName === hikeName)
-            ?.classList.add('active');
+        document.querySelector(`.hike-row[data-hike-id="${hike.id}"]`)?.classList.add('active');
 
         // Center map on hike with smooth animation
         if (moveMap && hasValidCoords(hike)) {
@@ -708,7 +709,7 @@ function selectHike(hikeName, moveMap = true, selectedMarker = null) {
         }
 
         // Find and open the marker popup
-        const marker = selectedMarker || markers.find(m => m.hikeData.name === hikeName);
+        const marker = selectedMarker || markers.find(m => m.hikeData.id === hike.id);
         if (marker) {
             const markerColors = getMarkerColor(marker.hikeData.difficulty);
             marker.setIcon(createDifficultyIcon(markerColors, true));
