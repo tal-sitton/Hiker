@@ -12,17 +12,20 @@
     <meta property="og:description" content="מפת טיולים אינטראקטיבית למציאת מסלולים בישראל">
     <meta property="og:image" content="https://hiker.sitton.dev/favicon.png">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;600;700&family=Secular+One&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
-    <link rel="stylesheet" href="styles.css?v=20261017-smooth-collapse-v8">
+    <link rel="stylesheet" href="styles.css?v=20261202-trail-blazes">
 </head>
 <body>
     <div class="container">
         <div class="sidebar" id="sidebar">
             <div class="sidebar-header">
-                <img src="favicon.png" alt="לוגו" class="logo" width="50px">
+                <img src="favicon.png" alt="" class="logo" width="40">
                 <div class="brand-lockup">
-                    <h1>הייקר - טיולים</h1>
-                    <span>מפת מסלולים בישראל</span>
+                    <h1>הייקר</h1>
+                    <span>מסלולי טיול בכל הארץ</span>
                 </div>
                 <button id="minimizeBtn" class="minimize-btn" title="הסתר סרגל צד" aria-label="הסתר סרגל צד"><span class="collapse-icon" aria-hidden="true"></span></button>
             </div>
@@ -32,20 +35,17 @@
                 <button class="tab-btn" onclick="switchTab('hikes')">טיולים</button>
             </div>
 
+            <div class="sidebar-scroll">
             <div class="filter-section" id="filtersTab">
-                <div class="filters-overview">
-                    <div>
-                        <span class="filters-eyebrow">חיפוש ממוקד</span>
-                        <h2>מסננים</h2>
+                <div class="filter-status">
+                    <div id="filterSummary" class="filter-summary" aria-live="polite">
+                        <span>מוצגים כל המסלולים</span>
                     </div>
-                    <span id="activeFilterCount" class="active-filter-count">0 פעילים</span>
-                </div>
-                <div id="filterSummary" class="filter-summary" aria-live="polite">
-                    <span>כל הטיולים מוצגים</span>
+                    <button id="resetFilters" class="btn-reset">ניקוי הסינון</button>
                 </div>
                 <div class="section-header" onclick="toggleSection('lengthSection')">
-                    <h3>אורך (ק"מ)</h3>
-                    <span class="toggle-icon">▼</span>
+                    <h3>אורך בק״מ</h3>
+                    <span class="toggle-icon" aria-hidden="true"></span>
                 </div>
                 <div id="lengthSection" class="section-content">
                     <div class="range-slider">
@@ -70,66 +70,64 @@
 
                 <div class="section-header" onclick="toggleSection('tagsSection')">
                     <h3>תגיות</h3>
-                    <span class="toggle-icon">▼</span>
+                    <span class="toggle-icon" aria-hidden="true"></span>
                 </div>
                 <div id="tagsSection" class="section-content">
                     <div class="tag-logic-toggle">
                         <label>
                             <input type="radio" name="tagLogic" value="AND" checked onchange="applyFilters()">
-                            <span>כל התגיות</span>
+                            <span>עם כל התגיות</span>
                         </label>
                         <label>
                             <input type="radio" name="tagLogic" value="OR" onchange="applyFilters()">
-                            <span>אחת מהן</span>
+                            <span>עם אחת מהן לפחות</span>
                         </label>
                     </div>
-                    <p class="tag-logic-help">בחרו אם המסלול צריך לכלול את כל התגיות או לפחות אחת מהן.</p>
                     <div id="tagFilter" class="tag-filter"></div>
-                </div>
-
-                <div class="filter-actions">
-                    <button id="resetFilters" class="btn-reset">אפס מסננים</button>
                 </div>
             </div>
 
             <div class="hikes-list" id="hikesTab">
-                <h3>טיולים (<span id="hikeCount">0</span>)</h3>
+                <div class="hikes-list-head">
+                <h3><span id="hikeCount">0</span> מסלולים</h3>
                 <div class="sort-controls">
-                    <label for="sortBy">מיין לפי:</label>
+                    <label for="sortBy">סדר לפי</label>
                     <select id="sortBy" onchange="applyFilters()">
                         <option value="name">שם</option>
                         <option value="length">אורך</option>
                         <option value="difficulty">קושי</option>
-                        <option value="north-south">צפון לדרום</option>
+                        <option value="north-south">מצפון לדרום</option>
                     </select>
                 </div>
+                </div>
                 <ul id="hikesList"></ul>
+            </div>
             </div>
         </div>
 
         <button id="expandBtn" class="expand-btn" style="display: none;" title="הרחב סרגל צד"><span aria-hidden="true"></span></button>
 
         <div class="map-container">
-            <div class="map-style-control" aria-label="בחירת סוג מפה">
-                <label for="mapStyle">סוג מפה</label>
+            <div class="map-panel">
+            <div class="map-style-control">
+                <label for="mapStyle">מפה</label>
                 <select id="mapStyle">
                     <option value="auto">אוטומטי</option>
-                    <option value="osm">osm</option>
-                    <option value="israel">מפת טיולים</option>
+                    <option value="osm">OpenStreetMap</option>
+                    <option value="israel">מפת סימון שבילים</option>
                 </select>
+            </div>
+            <ul class="map-legend" aria-label="רמת קושי">
+                <li><span class="blaze diff-easy" aria-hidden="true"></span>קל</li>
+                <li><span class="blaze diff-medium" aria-hidden="true"></span>בינוני</li>
+                <li><span class="blaze diff-hard" aria-hidden="true"></span>קשה</li>
+                <li><span class="blaze diff-unknown" aria-hidden="true"></span>לא ידוע</li>
+            </ul>
             </div>
             <div id="mapStatus" class="map-status" role="status" aria-live="polite">טוען מסלולים...</div>
                 <footer id="footer">
-                    <span>נוצר על ידי טל סיטון | </span>
-                    <a href="https://github.com/tal-sitton/Hiker" target="_blank">
-                        <img src="https://img.shields.io/badge/github-%23121011.svg?style=for-the-badge&logo=github&logoColor=white"
-                        alt="GitHub" width="70em" style="vertical-align: middle; border-radius: 5px;">
-                    </a>
-                    <a href="https://www.paypal.com/donate/?hosted_button_id=QFJWKB7U7Y8VL" target="_blank">
-                        <img src="https://img.shields.io/badge/Donate-00457C?style=for-the-badge&logo=paypal&logoColor=white"
-                        alt="Paypal" width="70em" style="vertical-align: middle; border-radius: 5px;">
-                    </a>
-                </footer>
+                <span>נבנה על ידי טל סיטון</span><a href="https://github.com/tal-sitton/Hiker" target="_blank" rel="noopener">קוד מקור</a><a href="https://www.paypal.com/donate/?hosted_button_id=QFJWKB7U7Y8VL" target="_blank" rel="noopener">לתרומה</a>
+            </footer>
 
             <div id="map"></div>
         </div>
@@ -143,7 +141,7 @@
 
     <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.17/leaflet-maplibre-gl.js"></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-    <script src="script.js?v=20261017-smooth-collapse-v8"></script>
+    <script src="script.js?v=20261202-trail-blazes"></script>
 
     <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3ca74af770f24b49b0bff960d9214e72"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

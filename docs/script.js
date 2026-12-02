@@ -160,9 +160,9 @@ async function loadHikes() {
     } catch (error) {
         console.error('Error loading hikes:', error);
         document.getElementById('hikesList').innerHTML = `
-            <li style="padding: 20px; text-align: center; color: #666;">
-                <p>לא ניתן לטעון נתוני טיולים</p>
-                <p style="font-size: 12px; margin-top: 10px;">ודא כי hikes.json נמצא באותה תיקייה</p>
+            <li class="list-message">
+                לא הצלחנו לטעון את המסלולים
+                <small>נסו לרענן את הדף בעוד רגע</small>
             </li>
         `;
     }
@@ -234,7 +234,7 @@ function updateRangeSliderTrack(changedMin) {
     const maxPercent = (lengthMax / maxSlider.max) * 100;
 
     const track = document.querySelector('.range-slider-track');
-    track.style.background = `linear-gradient(to left, #e0e0e0 0%, #e0e0e0 ${minPercent}%, #2196F3 ${minPercent}%, #2196F3 ${maxPercent}%, #e0e0e0 ${maxPercent}%, #e0e0e0 100%)`;
+    track.style.background = `linear-gradient(to left, var(--stone-line) ${minPercent}%, var(--ink) ${minPercent}%, var(--ink) ${maxPercent}%, var(--stone-line) ${maxPercent}%)`;
 }
 
 // Toggle sidebar minimize/expand
@@ -419,14 +419,13 @@ function applyFilters() {
 
 function updateFilterSummary(lengthMin, lengthMax, selectedTags) {
     const activeFilters = (lengthMin > 0 ? 1 : 0) + (lengthMax < maxLength ? 1 : 0) + selectedTags.length;
-    document.getElementById('activeFilterCount').textContent = `${activeFilters} פעילים`;
     const summary = document.getElementById('filterSummary');
     const rangeDetail = lengthMin > 0 || lengthMax < maxLength
         ? `${lengthMin.toFixed(1)}–${lengthMax.toFixed(1)} ק"מ`
         : '';
     summary.innerHTML = activeFilters === 0
-        ? '<span>כל הטיולים מוצגים</span>'
-        : `<span><strong>${filteredHikes.length}</strong> טיולים מתאימים</span><span class="summary-detail">${[rangeDetail, selectedTags.length ? `${selectedTags.length} תגיות` : ''].filter(Boolean).join(' · ')}</span>`;
+        ? `<span>מוצגים כל <strong>${allHikes.length}</strong> המסלולים</span>`
+        : `<span><strong>${filteredHikes.length}</strong> מסלולים מתאימים</span><span class="summary-detail">${[rangeDetail, selectedTags.length === 1 ? 'תגית אחת' : selectedTags.length ? `${selectedTags.length} תגיות` : ''].filter(Boolean).join(', ')}</span>`;
 }
 
 // Reset filters
@@ -495,36 +494,40 @@ function displayHikes() {
     document.getElementById('hikeCount').textContent = filteredHikes.length;
 
     if (filteredHikes.length === 0) {
-        hikesList.innerHTML = '<li style="padding: 20px; text-align: center; color: #999;">No hikes match your filters</li>';
+        hikesList.innerHTML = '<li class="list-message">אין מסלולים שמתאימים לסינון הזה<small>נסו להרחיב את טווח האורך או להוריד תגית</small></li>';
         return;
     }
 
     const sortedHikes = sortHikes(filteredHikes);
     hikesList.innerHTML = sortedHikes.map(hike => `
-        <li onclick="selectHike('${hike.name.replace(/'/g, "\\'")}')" data-hike-name="${hike.name}">
-            <div class="hike-item-title">${hike.name}</div>
-            <div class="hike-item-info">
-                📏 ${hike.length} km
-                ${hike.tags ? '• ' + hike.tags.slice(0, 2).join(', ') + (hike.tags.length > 2 ? '...' : '') : ''}
+        <li class="hike-row" onclick="selectHike('${hike.name.replace(/'/g, "\\'")}')" data-hike-name="${hike.name}">
+            <span class="blaze ${getDifficultyClass(hike.difficulty)}" aria-hidden="true"></span>
+            <div>
+                <div class="hike-item-title">${hike.name}</div>
+                <div class="hike-item-info">
+                    <span class="km">${hike.length} ק״מ</span>
+                    <span>${hike.difficulty || 'קושי לא ידוע'}</span>
+                    ${hike.tags && hike.tags.length ? `<span>${hike.tags.slice(0, 2).join(', ')}</span>` : ''}
+                </div>
             </div>
         </li>
     `).join('');
     hikesList.scrollTop = previousScrollTop;
 }
 
-// Get marker color based on tags
+function getDifficultyClass(difficulty) {
+    if (difficulty === 'קל') return 'diff-easy';
+    if (difficulty === 'בינוני') return 'diff-medium';
+    if (difficulty === 'קשה') return 'diff-hard';
+    return 'diff-unknown';
+}
+
+// Trail-blaze colours; keep in sync with the --trail-* tokens in styles.css
 function getMarkerColor(difficulty) {
-    if (!difficulty) {
-        return {fill: '#2196F3', border: '#1976D2'}; // Default blue
-    }
-
-    // Check for specific tags (priority order)
-    if (difficulty === 'קשה') return {fill: '#F44336', border: '#D32F2F'}; // Red
-    if (difficulty === 'בינוני') return {fill: '#FF9800', border: '#F57C00'}; // Orange
-    if (difficulty === 'קל') return {fill: '#4CAF50', border: '#388E3C'}; // Green
-
-    // Default if no matching tags
-    return {fill: '#2196F3', border: '#1976D2'};
+    if (difficulty === 'קשה') return {fill: '#d2231c'};
+    if (difficulty === 'בינוני') return {fill: '#1b5fc1'};
+    if (difficulty === 'קל') return {fill: '#1f8a3b'};
+    return {fill: '#8d969c'};
 }
 
 // Update URL with filter state
@@ -628,12 +631,16 @@ function updateMap() {
                 title: hike.name
             });
 
+            const sourceHost = hike.source ? hike.source.split('//')[1]?.split('/')[0].replace(/^www\./, '') : '';
             marker.bindPopup(`
-                <strong>${hike.name}</strong><br>
-                <strong>קושי:</strong> ${hike.difficulty}<br>
-                <strong>אורך:</strong> ${hike.length} ק"מ<br>
-                <strong>מקור:</strong> <a href="${hike.source}" target="_blank">${hike.source ? hike.source.split('//')[1].split('/')[0] : 'N/A'}</a><br>
-                ${hike.tags ? '<strong>תגיות:</strong> ' + hike.tags.join(', ') : ''}
+                <div class="popup-title">${hike.name}</div>
+                <div class="popup-facts">
+                    <span class="blaze ${getDifficultyClass(hike.difficulty)}" aria-hidden="true"></span>
+                    <span class="km">${hike.length} ק״מ</span>
+                    <span>${hike.difficulty || 'קושי לא ידוע'}</span>
+                </div>
+                ${hike.tags && hike.tags.length ? `<p class="popup-tags">${hike.tags.join(', ')}</p>` : ''}
+                ${hike.source ? `<a class="popup-source" href="${hike.source}" target="_blank" rel="noopener">פרטי המסלול ב-${sourceHost}</a>` : ''}
             `);
 
             marker.hikeData = hike;
@@ -711,19 +718,23 @@ function selectHike(hikeName, moveMap = true, selectedMarker = null) {
 }
 
 function createDifficultyIcon(colors, selected) {
-    const width = selected ? 30 : 24;
-    const height = selected ? 38 : 31;
+    // A trail blaze (white / colour / white) on a dark signpost plate.
+    // The plate keeps it visible over the hiking map's own coloured trails.
+    const width = selected ? 34 : 26;
+    const height = selected ? 39 : 30;
+    const plate = selected ? '#000' : '#1f2d38';
     return L.divIcon({
         className: 'difficulty-marker-wrapper',
         html: `
-            <svg class="difficulty-pin${selected ? ' is-selected' : ''}" width="${width}" height="${height}" viewBox="0 0 24 31" aria-hidden="true">
-                <path class="difficulty-pin-shadow" d="M12 30.1S2.2 20.5 2.2 12A9.8 9.8 0 1 1 21.8 12C21.8 20.5 12 30.1 12 30.1Z"/>
-                <path class="difficulty-pin-body" d="M12 29.1S3.2 20 3.2 12A8.8 8.8 0 1 1 20.8 12C20.8 20 12 29.1 12 29.1Z" fill="${colors.fill}" stroke="${colors.border}"/>
-                <circle class="difficulty-pin-center" cx="12" cy="12" r="3.1"/>
+            <svg class="blaze-pin${selected ? ' is-selected' : ''}" width="${width}" height="${height}" viewBox="0 0 26 30" aria-hidden="true">
+                <path d="M4 1.5h18a2.5 2.5 0 0 1 2.5 2.5v15a2.5 2.5 0 0 1-2.5 2.5h-5.5L13 28.5 9.5 21.5H4A2.5 2.5 0 0 1 1.5 19V4A2.5 2.5 0 0 1 4 1.5Z"
+                      fill="${plate}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+                <rect x="6" y="5.5" width="14" height="12" rx="1" fill="#fff"/>
+                <rect x="6" y="9.5" width="14" height="4" fill="${colors.fill}"/>
             </svg>
         `,
         iconSize: [width, height],
-        iconAnchor: [width / 2, height],
+        iconAnchor: [width / 2, height - 1],
         popupAnchor: [0, -height + 4]
     });
 }
@@ -731,11 +742,11 @@ function createDifficultyIcon(colors, selected) {
 function updateMapStatus() {
     const status = document.getElementById('mapStatus');
     if (filteredHikes.length === 0) {
-        status.textContent = 'לא נמצאו מסלולים לפי המסננים';
+        status.textContent = 'אין מסלולים שמתאימים לסינון';
         status.classList.add('is-empty');
         return;
     }
 
-    status.textContent = `${filteredHikes.length} מסלולים מתאימים למסננים`;
+    status.textContent = `${filteredHikes.length} מסלולים על המפה`;
     status.classList.remove('is-empty');
 }
