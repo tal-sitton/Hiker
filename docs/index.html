@@ -117,7 +117,9 @@
         <button id="expandBtn" class="expand-btn" style="display: none;" title="הרחב סרגל צד"><span aria-hidden="true"></span></button>
 
         <div class="map-container">
-            <div class="map-panel">
+            <div class="map-panel" id="mapPanel">
+            <button id="mapPanelToggle" class="map-panel-toggle" type="button" aria-expanded="false" aria-controls="mapPanelBody" aria-label="סוג מפה ומקרא"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2.5 8 12 13l9.5-5L12 3Z"/><path d="m2.5 12.5 9.5 5 9.5-5"/><path d="m2.5 17 9.5 5 9.5-5" opacity=".55"/></svg></button>
+            <div class="map-panel-body" id="mapPanelBody">
             <div class="map-style-control">
                 <label for="mapStyle">מפה</label>
                 <select id="mapStyle">
@@ -132,6 +134,7 @@
                 <li><span class="blaze diff-hard" aria-hidden="true"></span>קשה</li>
                 <li><span class="blaze diff-unknown" aria-hidden="true"></span>לא ידוע</li>
             </ul>
+            </div>
             </div>
             <div id="mapStatus" class="map-status" role="status" aria-live="polite">טוען מסלולים...</div>
                 <footer id="footer">

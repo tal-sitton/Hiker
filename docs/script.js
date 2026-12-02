@@ -192,8 +192,19 @@ function setupEventListeners() {
     document.getElementById('expandBtn').addEventListener('click', toggleSidebar);
     document.getElementById('mapStyle').addEventListener('change', event => {
         updateMapStyle(event.target.value);
+        setMapPanelOpen(false);
     });
+    document.getElementById('mapPanelToggle').addEventListener('click', () => {
+        setMapPanelOpen(!document.getElementById('mapPanel').classList.contains('is-open'));
+    });
+    map.on('click', () => setMapPanelOpen(false));
     setupThemeToggle();
+}
+
+// On phones the map-style menu and legend sit behind one layers button.
+function setMapPanelOpen(open) {
+    document.getElementById('mapPanel').classList.toggle('is-open', open);
+    document.getElementById('mapPanelToggle').setAttribute('aria-expanded', String(open));
 }
 
 // Theme: follows the system until the user picks one, then remembers it.

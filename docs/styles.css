@@ -704,6 +704,15 @@ input {
     color: var(--ink-2);
 }
 
+.map-panel-toggle {
+    display: none;
+}
+
+.map-panel-body {
+    display: grid;
+    gap: 8px;
+}
+
 .map-style-control {
     display: flex;
     align-items: center;
@@ -1109,9 +1118,45 @@ footer a {
     .map-panel {
         top: 10px;
         right: 10px;
-        gap: 6px;
-        padding: 7px 9px;
+        padding: 0;
+        background: none;
+        box-shadow: none;
+        /* "start" is the right edge in RTL: keep the button in the corner. */
+        justify-items: start;
         font-size: 12px;
+    }
+
+    .map-panel-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        background: var(--surface);
+        border: none;
+        border-radius: var(--radius);
+        box-shadow: 0 2px 8px var(--shadow);
+        color: var(--ink);
+        cursor: pointer;
+    }
+
+    .map-panel.is-open .map-panel-toggle {
+        background: var(--ink);
+        color: var(--surface);
+    }
+
+    .map-panel-body {
+        display: none;
+        gap: 6px;
+        margin-top: 6px;
+        padding: 8px 10px;
+        background: var(--surface);
+        border-radius: var(--radius);
+        box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    .map-panel.is-open .map-panel-body {
+        display: grid;
     }
 
     .map-style-control select {
