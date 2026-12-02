@@ -193,6 +193,40 @@ function setupEventListeners() {
     document.getElementById('mapStyle').addEventListener('change', event => {
         updateMapStyle(event.target.value);
     });
+    setupThemeToggle();
+}
+
+// Theme: follows the system until the user picks one, then remembers it.
+// The initial value is set by an inline script in <head> to avoid a flash.
+function setupThemeToggle() {
+    const root = document.documentElement;
+    const button = document.getElementById('themeToggle');
+    // Kept in memory as well as storage, so a pick still sticks when
+    // storage is blocked (e.g. some private modes).
+    let userTheme = null;
+    try { userTheme = localStorage.getItem('theme'); } catch (e) { /* storage blocked */ }
+    const updateLabel = () => {
+        const label = root.dataset.theme === 'dark' ? 'מעבר למצב בהיר' : 'מעבר למצב כהה';
+        button.setAttribute('aria-label', label);
+        button.title = label;
+    };
+
+    button.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        userTheme = next;
+        try { localStorage.setItem('theme', next); } catch (e) { /* private mode */ }
+        updateLabel();
+    });
+
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+        if (!userTheme) {
+            root.dataset.theme = event.matches ? 'dark' : 'light';
+            updateLabel();
+        }
+    });
+
+    updateLabel();
 }
 
 function handleLengthInputKeydown(event) {

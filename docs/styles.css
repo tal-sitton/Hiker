@@ -4,6 +4,8 @@
  * Everything else stays quiet so the map and the blazes carry the page.
  */
 :root {
+    color-scheme: light;
+
     --surface: #ffffff;
     --surface-glass: rgba(255, 255, 255, 0.94);
     --stone: #eceeea;
@@ -133,6 +135,34 @@ input {
     color: var(--ink-3);
     font-size: 14px;
     line-height: 1.3;
+}
+
+.icon-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--surface);
+    border: 1px solid var(--stone-line);
+    border-radius: var(--radius);
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.icon-btn:hover {
+    border-color: var(--ink-3);
+}
+
+/* Show the icon of the theme you'd switch to. */
+.icon-btn .icon-sun,
+:root[data-theme="dark"] .icon-btn .icon-moon {
+    display: none;
+}
+
+:root[data-theme="dark"] .icon-btn .icon-sun {
+    display: block;
 }
 
 .minimize-btn {
@@ -906,6 +936,65 @@ footer a {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+/* ---------- Dark mode ---------- */
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface: #182128;
+    --surface-glass: rgba(24, 33, 40, 0.94);
+    --stone: #11181d;
+    --stone-line: #2f3d47;
+    --ink: #e4e9ec;
+    --ink-2: #b3bec5;
+    --ink-3: #8a979f;
+
+    /* Slightly brighter trail colours so they hold up on dark surfaces. */
+    --trail-green: #3fae5c;
+    --trail-blue: #4d8ef0;
+    --trail-red: #ef5148;
+    --trail-none: #8d969c;
+    --blaze-white: #e8ecee;
+    --shadow: rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="dark"] .map-status.is-empty {
+    color: #fff;
+}
+
+.leaflet-popup-tip {
+    background: var(--surface);
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+    background-color: var(--surface);
+    color: var(--ink);
+    border-bottom-color: var(--stone-line);
+}
+
+.leaflet-bar a:hover {
+    background-color: var(--stone);
+}
+
+.leaflet-bar {
+    border-color: var(--stone-line) !important;
+}
+
+.leaflet-container .leaflet-control-attribution {
+    background: var(--surface-glass);
+    color: var(--ink-3);
+}
+
+.leaflet-container .leaflet-control-attribution a {
+    color: var(--ink-2);
+}
+
+.leaflet-control-scale-line {
+    background: var(--surface-glass);
+    border-color: var(--ink-2);
+    color: var(--ink);
 }
 
 /* ---------- Mobile ---------- */
