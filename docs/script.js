@@ -173,12 +173,16 @@ async function loadHikes() {
 
 // Setup event listeners
 function setupEventListeners() {
-    document.getElementById('lengthMin').addEventListener('change', applyFilters);
-    document.getElementById('lengthMax').addEventListener('change', applyFilters);
-    document.getElementById('lengthMin').addEventListener('input', applyFilters);
-    document.getElementById('lengthMax').addEventListener('input', applyFilters);
-    document.getElementById('lengthMin').addEventListener('input', () => syncLengthInput('min'));
-    document.getElementById('lengthMax').addEventListener('input', () => syncLengthInput('max'));
+    // While dragging, move the thumb/track/inputs immediately but filter at a
+    // throttled rate; filter once more, right away, when the drag ends.
+    ['min', 'max'].forEach(which => {
+        const slider = document.getElementById(which === 'min' ? 'lengthMin' : 'lengthMax');
+        slider.addEventListener('input', () => {
+            syncLengthInput(which);
+            scheduleFilters();
+        });
+        slider.addEventListener('change', applyFiltersNow);
+    });
     document.getElementById('lengthMinInput').addEventListener('change', () => syncRangeFromInput('min'));
     document.getElementById('lengthMaxInput').addEventListener('change', () => syncRangeFromInput('max'));
     document.getElementById('lengthMinInput').addEventListener('keydown', handleLengthInputKeydown);
@@ -374,8 +378,34 @@ function getTagCategory(tag) {
     return 'נגישות ותנאים';
 }
 
-// Apply filters
-function applyFilters() {
+// Rebuilding the list and markers costs far more than filtering, so slider
+// drags are throttled and identical results skip the rebuild entirely.
+const FILTER_THROTTLE_MS = 120;
+let pendingFilterTimer = null;
+let lastFilterRunAt = 0;
+let lastListKey = null;
+let lastMapKey = null;
+
+function scheduleFilters() {
+    if (pendingFilterTimer) return;
+    const wait = Math.max(0, FILTER_THROTTLE_MS - (performance.now() - lastFilterRunAt));
+    pendingFilterTimer = setTimeout(() => runFilters(true), wait);
+}
+
+function applyFiltersNow() {
+    runFilters(false);
+}
+
+function runFilters(duringDrag) {
+    clearTimeout(pendingFilterTimer);
+    pendingFilterTimer = null;
+    lastFilterRunAt = performance.now();
+    applyFilters(duringDrag);
+}
+
+// Apply filters. During a slider drag the (expensive) list rebuild waits for
+// the release; the map and counts still follow the drag.
+function applyFilters(duringDrag = false) {
     const lengthMin = parseFloat(document.getElementById('lengthMin').value);
     const lengthMax = parseFloat(document.getElementById('lengthMax').value);
 
@@ -413,9 +443,18 @@ function applyFilters() {
     // Update URL params with filter state
     updateUrlFilters(lengthMin, lengthMax, selectedTags, tagLogic);
 
-    mapAlreadyUpdated = false;
-    displayHikes();
-    updateMap();
+    const sortBy = document.getElementById('sortBy')?.value || 'name';
+    const renderKey = sortBy + '|' + filteredHikes.map(hike => hike.id).join(',');
+    document.getElementById('hikeCount').textContent = filteredHikes.length;
+    if (!duringDrag && renderKey !== lastListKey) {
+        lastListKey = renderKey;
+        displayHikes();
+    }
+    if (renderKey !== lastMapKey) {
+        lastMapKey = renderKey;
+        mapAlreadyUpdated = false;
+        updateMap();
+    }
     updateFilterSummary(lengthMin, lengthMax, selectedTags);
     updateMapStatus();
 }
@@ -439,6 +478,8 @@ function resetFilters() {
     document.querySelector('input[name="tagLogic"][value="AND"]').checked = true;
 
     filteredHikes = [...allHikes];
+    lastListKey = null;
+    lastMapKey = null;
 
     // Update URL params to reflect reset
     updateUrlFilters(0, maxLength, [], 'AND');

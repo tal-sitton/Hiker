@@ -592,6 +592,9 @@ input {
     padding: 11px 20px 12px;
     border-bottom: 1px solid var(--stone);
     cursor: pointer;
+    /* ~860 rows: let the browser skip layout/paint for rows off screen. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 64px;
 }
 
 .hikes-list .hike-row .blaze {
