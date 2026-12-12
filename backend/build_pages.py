@@ -24,6 +24,14 @@ MIN_HIKES_FOR_TAG_PAGE = 3
 NEARBY_COUNT = 6
 NEARBY_MAX_KM = 25
 
+# The same place listed by another source: names that share their distinctive
+# words, close together. Common words (נחל, שביל, יער...) don't count as a match.
+SAME_PLACE_MAX_KM = 3
+SAME_PLACE_IGNORED_WORDS = set(
+    "מסלול מסלולי טיול טיולים רגלי ברכב פרטי נגיש הליכה המלצה קק גן לאומי שמורת שמורה טבע פארק "
+    "נחל שביל הר עין יער חניון מערת בית קטע מספר מעגלי משפחות ממושב".split()
+)
+
 # Rough north-to-south bands by latitude. Good enough to group trails; not an
 # official administrative division.
 REGIONS = [
@@ -62,6 +70,30 @@ def distance_km(a, b) -> float:
     lat1, lon1, lat2, lon2 = map(math.radians, (*a, *b))
     h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
     return 6371 * 2 * math.asin(math.sqrt(h))
+
+
+def source_domain(hike: dict) -> str:
+    return hike["source"].split("//")[1].split("/")[0]
+
+
+def distinctive_words(name: str) -> set[str]:
+    words = set()
+    for word in re.findall(r"[א-ת]+", name):
+        if len(word) > 3 and word[0] in "בלהומ":  # "במצודת" -> "מצודת", "לכוכב" -> "כוכב"
+            word = word[1:]
+        if len(word) > 1 and word not in SAME_PLACE_IGNORED_WORDS:
+            words.add(word)
+    return words
+
+
+def is_same_place(a: dict, b: dict) -> bool:
+    """The shorter name's distinctive words all appear in the longer one, and make up at least half of it."""
+    words_a, words_b = distinctive_words(a["name"]), distinctive_words(b["name"])
+    if not words_a or not words_b:
+        return False
+    shorter, longer = sorted((words_a, words_b), key=len)
+    return (shorter <= longer and len(shorter) / len(longer) >= 0.5
+            and distance_km(a["coords"], b["coords"]) <= SAME_PLACE_MAX_KM)
 
 
 def format_km(value: float) -> str:
@@ -181,10 +213,11 @@ def hike_list(site: Site, hikes: list[dict]) -> str:
     return f'<ul class="hike-list">{"".join(items)}</ul>'
 
 
-def build_hike_page(site: Site, hike: dict, nearby: list[tuple[float, dict]], tag_pages: set[str]):
+def build_hike_page(site: Site, hike: dict, nearby: list[tuple[float, dict]], tag_pages: set[str],
+                    same_place: list[dict]):
     lat, lng = hike["coords"]
     region = hike["region"]
-    domain = hike["source"].split("//")[1].split("/")[0]
+    domain = source_domain(hike)
     source_name = SOURCE_NAMES.get(domain, domain)
     map_link = "/?" + urlencode({"hike": hike["name"], "lat": f"{lat:.5f}", "lng": f"{lng:.5f}", "zoom": 14})
 
@@ -214,6 +247,15 @@ def build_hike_page(site: Site, hike: dict, nearby: list[tuple[float, dict]], ta
         )
         nearby_html = f'<h2>מסלולים קרובים</h2><ul class="hike-list">{items}</ul>'
 
+    same_place_html = ""
+    if same_place:
+        items = "".join(
+            f'<li><a href="{site.url("hikes", other["slug"])}">{escape(other["name"])}</a>'
+            f'<span class="meta">{escape(SOURCE_NAMES.get(source_domain(other), source_domain(other)))}</span></li>'
+            for other in same_place
+        )
+        same_place_html = f'<h2>המסלול באתרים נוספים</h2><ul class="hike-list">{items}</ul>'
+
     body = f"""
         <article>
             <h1>{escape(hike["name"])}</h1>
@@ -225,6 +267,7 @@ def build_hike_page(site: Site, hike: dict, nearby: list[tuple[float, dict]], ta
                 <a class="btn btn-secondary" href="{escape(hike["source"])}" rel="noopener">פרטים מלאים ב{escape(source_name)}</a>
                 <a class="btn btn-secondary" href="https://www.google.com/maps/dir/?api=1&amp;destination={lat},{lng}" rel="noopener">ניווט לנקודת ההתחלה</a>
             </p>
+            {same_place_html}
             {tags_html}
             {nearby_html}
         </article>
@@ -318,7 +361,11 @@ def build(src: Path, out: Path):
             key=lambda pair: pair[0],
         )
         nearby = [(d, o) for d, o in nearby[:NEARBY_COUNT] if d <= NEARBY_MAX_KM]
-        build_hike_page(site, hike, nearby, tag_pages)
+        same_place = [
+            other for other in hikes
+            if source_domain(other) != source_domain(hike) and is_same_place(hike, other)
+        ]
+        build_hike_page(site, hike, nearby, tag_pages, same_place)
 
     for _, slug, name, blurb in REGIONS:
         group = [h for h in hikes if h["region"]["slug"] == slug]
@@ -381,6 +428,17 @@ def build(src: Path, out: Path):
         encoding="utf8",
     )
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base_url}/sitemap.xml\n", encoding="utf8")
+    # 404.html suggests hike pages for old URLs; slugs are only known here, so list them for it.
+    hike_pages = [
+        {
+            "name": h["name"],
+            "length": h["length"],
+            "source": SOURCE_NAMES.get(source_domain(h), ""),
+            "url": site.url("hikes", h["slug"]),
+        }
+        for h in hikes
+    ]
+    (out / "hike-pages.json").write_text(json.dumps(hike_pages, ensure_ascii=False), encoding="utf8")
     print(f"Built {len(site.urls)} pages ({len(hikes)} hikes, {len(tag_pages)} tags) into {out}")
 
 
