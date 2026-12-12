@@ -4,6 +4,12 @@ from pydantic import BaseModel, field_validator
 
 MAXIMUM_LENGTH = 100  # Maximum length in kilometers
 
+# a rough box around Israel, from Eilat to the Hermon
+MAX_LATITUDE = 33.35
+MIN_LATITUDE = 29.45
+MAX_LONGITUDE = 35.9
+MIN_LONGITUDE = 34.2
+
 
 class HikeInfo(BaseModel):
     name: str
@@ -20,6 +26,11 @@ class HikeInfo(BaseModel):
         self.source = other.source
         self.difficulty = other.difficulty
         self.tags = other.tags
+
+    def is_in_israel(self) -> bool:
+        latitude, longitude = self.coords
+        return (MIN_LATITUDE <= latitude <= MAX_LATITUDE and
+                MIN_LONGITUDE <= longitude <= MAX_LONGITUDE)
 
     @field_validator('length')
     @classmethod

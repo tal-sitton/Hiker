@@ -9,6 +9,36 @@ from tiuli import get_all_hikes as get_tiuli_hikes
 
 Scraper = Callable[[], list[HikeInfo]]
 
+
+def drop_hikes_outside_israel(hikes: list[HikeInfo]) -> list[HikeInfo]:
+    israeli_hikes = []
+    for hike in hikes:
+        if not hike.is_in_israel():
+            print(f"Dropping hike outside Israel: {hike.name} {hike.coords} {hike.source}")
+            continue
+        israeli_hikes.append(hike)
+    return israeli_hikes
+
+
+def get_hike_id(hike: HikeInfo) -> str:
+    if "tiuli" in hike.source:
+        return "tiuli:" + hike.source.split("https://www.tiuli.com/tracks/")[1].split("/")[0]
+    return hike.source
+
+
+def drop_duplicate_hikes(hikes: list[HikeInfo]) -> list[HikeInfo]:
+    unique_hikes = []
+    seen_ids = set()
+    for hike in hikes:
+        hike_id = get_hike_id(hike)
+        if hike_id in seen_ids:
+            continue
+        seen_ids.add(hike_id)
+        unique_hikes.append(hike)
+    print(f"Dropped {len(hikes) - len(unique_hikes)} duplicate hikes")
+    return unique_hikes
+
+
 def fresh():
     """call all scrapers in parallel, combine results and save them to json"""
     results = []
@@ -34,13 +64,16 @@ def fresh():
     t2.join()
     t3.join()
 
+    results = drop_hikes_outside_israel(results)
+    results = drop_duplicate_hikes(results)
+
     with open("hikes.json", "w", encoding='utf8') as f:
-        data = [hike.model_dump() for hike in results if hike]
+        data = [hike.model_dump() for hike in results]
         json.dump(data, f, indent=4, ensure_ascii=False)
 
 def append(scraper: Scraper):
     """call a single scraper and append results to json"""
-    new_hikes = scraper()
+    new_hikes = drop_hikes_outside_israel(scraper())
     with open("hikes.json", "r+", encoding='utf8') as f:
         existing_data = json.load(f)
         existing_data.extend([hike.model_dump() for hike in new_hikes if hike])
@@ -59,7 +92,7 @@ def load_hikes() -> list[HikeInfo]:
 def replace(scraper: Scraper):
     """call a single scraper and replace results to json"""
     existing_hikes = load_hikes()
-    new_hikes = scraper()
+    new_hikes = drop_hikes_outside_israel(scraper())
     ids = []
     for hike in new_hikes:
         if "tiuli" in hike.source:

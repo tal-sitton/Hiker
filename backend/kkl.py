@@ -2,11 +2,9 @@ import json
 
 import requests
 
+import polite
 from hike_info import HikeInfo
 
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
-}
 KKL_BASE_URL = "https://www.kkl.org.il"
 
 DIFFICULTIES = {
@@ -34,7 +32,7 @@ def get_from_props(props: list[dict], key: str) -> dict:
 
 def get_all_hikes():
     session = requests.Session()
-    kkl_trips = session.get("https://www.kkl.org.il/travel/trips/", headers=HEADERS)
+    kkl_trips = polite.get(session, "https://www.kkl.org.il/travel/trips/")
     all_tracks = json.loads(kkl_trips.text.split("const _items = ")[1].split(";\r\n")[0])
     all_tracks = (track for track in all_tracks if "/trips/" in track.get("Link"))
 
@@ -46,8 +44,8 @@ def get_all_hikes():
                                      get_from_props(track.get("props"), "K_LENGTH").get("Data"))),
             source=KKL_BASE_URL + track.get("Link"),
             difficulty=DIFFICULTIES.get(get_from_props(track.get("props"), "K_DIFFICULTY").get("Data"), ""),
-            tags=TAGS.get(get_from_props(track.get("props"), "K_POI").get("DataText").strip(),
-                          get_from_props(track.get("props"), "K_POI").get("DataText").strip())
+            tags=[TAGS.get(tag.strip(), tag.strip()) for tag in
+                  get_from_props(track.get("props"), "K_POI").get("DataText").split(",")]
         )
         for track in all_tracks]
 
