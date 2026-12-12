@@ -3,15 +3,13 @@ import os
 import dotenv
 
 dotenv.load_dotenv()
-import itertools
 import re
-from concurrent.futures import ThreadPoolExecutor
-from typing import Optional
 
 import requests
 from bs4 import BeautifulSoup
 from rich.progress import Progress
 
+import polite
 from hike_info import HikeInfo
 
 PARKS_ALL_TRACKS_URL = "https://www.parks.org.il/ajax-handler-wp-loadmore.php?page={page}&args=%7B%27posts_per_page%27%3A100%2C%27post_status%27%3A%27publish%27%2C%27post_type%27%3A%27trip%27%2C%27tag%27%3A%27%27%7D&st=9&action=ajax_script_load_more"
@@ -22,10 +20,6 @@ MAPS_CO_URL = "https://geocode.maps.co/search?q={location_name}&api_key=" + os.g
 
 TOMTOM_URL = "https://api.tomtom.com/search/2/search/{location_name}.json?minFuzzyLevel=1&maxFuzzyLevel=2&view=Unified&relatedPois=off&key=" + os.getenv(
     "TOMTOM_API_KEY")
-
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
-}
 
 DIFFICULTY = {
     "קל": "קל",
@@ -79,17 +73,17 @@ def get_all_urls(session: requests.Session) -> list[str]:
     urls = []
     page = 0
     while True:
-        response = session.get(PARKS_ALL_TRACKS_URL.format(page=page), headers=HEADERS)
-        if response.text == '00':
+        response = polite.get(session, PARKS_ALL_TRACKS_URL.format(page=page))
+        page_urls = [tag.get('href') for tag in BeautifulSoup(response.text, 'html.parser').find_all('a')]
+        if not page_urls:  # past the last page the site returns an empty page (it used to return '00')
             break
-        urls += ([tag.get('href') for tag in BeautifulSoup(response.text, 'html.parser').find_all('a')])
+        urls += page_urls
         page += 1
-    return list(set(urls))
+    return list(dict.fromkeys(urls))  # remove duplicates, keep the site's order
 
 
-def gather_hike_info(url: str) -> HikeInfo:
-    session = requests.Session()
-    raw_html = session.get(url, headers=HEADERS).text
+def gather_hike_info(session: requests.Session, url: str) -> HikeInfo:
+    raw_html = polite.get(session, url).text
     bs = BeautifulSoup(raw_html, 'html.parser')
     location_name = sanitize_hebrew(raw_html.split("כתבו בוויז: ")[1].split("<")[0].strip())
     try:
@@ -123,24 +117,19 @@ def gather_hike_info(url: str) -> HikeInfo:
     return HikeInfo(name=location_name, coords=coords, length=length, source=url, difficulty=difficulty, tags=tags)
 
 
-def gather_hike_info_worker(track: str, p: Progress, t) -> Optional[HikeInfo]:
-    try:
-        return gather_hike_info(track)
-    except Exception as e:
-        print(f"Error processing {track}: {e}")
-    finally:
-        p.update(t, advance=1)
-
-
-def get_all_hikes():
+def get_all_hikes() -> list[HikeInfo]:
     session = requests.Session()
     all_tracks = get_all_urls(session)
     # all_tracks = all_tracks[:10]
+    all_hikes: list[HikeInfo] = []
     with Progress() as p:
         t = p.add_task("Parks - Processing...", total=len(all_tracks))
-        with ThreadPoolExecutor(max_workers=6) as executor:
-            all_hikes = list(
-                executor.map(gather_hike_info_worker, all_tracks, itertools.repeat(p), itertools.repeat(t)))
+        for track in all_tracks:
+            try:
+                all_hikes.append(gather_hike_info(session, track))
+            except Exception as e:
+                print(f"Error processing {track}: {e}")
+            p.update(t, advance=1)
     return all_hikes
 
 
