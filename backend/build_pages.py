@@ -64,6 +64,10 @@ def distance_km(a, b) -> float:
     return 6371 * 2 * math.asin(math.sqrt(h))
 
 
+def source_domain(hike: dict) -> str:
+    return hike["source"].split("//")[1].split("/")[0]
+
+
 def format_km(value: float) -> str:
     return f"{value:.1f}".rstrip("0").rstrip(".")
 
@@ -381,6 +385,17 @@ def build(src: Path, out: Path):
         encoding="utf8",
     )
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base_url}/sitemap.xml\n", encoding="utf8")
+    # 404.html suggests hike pages for old URLs; slugs are only known here, so list them for it.
+    hike_pages = [
+        {
+            "name": h["name"],
+            "length": h["length"],
+            "source": SOURCE_NAMES.get(source_domain(h), ""),
+            "url": site.url("hikes", h["slug"]),
+        }
+        for h in hikes
+    ]
+    (out / "hike-pages.json").write_text(json.dumps(hike_pages, ensure_ascii=False), encoding="utf8")
     print(f"Built {len(site.urls)} pages ({len(hikes)} hikes, {len(tag_pages)} tags) into {out}")
 
 

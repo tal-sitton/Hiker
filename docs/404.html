@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>העמוד לא נמצא | הייקר</title>
+    <meta name="robots" content="noindex">
+    <!-- GitHub Pages serves this file at whatever URL was missing, so every link here starts with "/" -->
+    <link rel="icon" href="/favicon.png">
+    <link rel="stylesheet" href="/pages.css">
+    <style>
+        .source { margin-inline-start: 8px; }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="/"><img src="/favicon.png" alt="" width="32" height="32">הייקר</a>
+        <nav><a href="/hikes/">כל המסלולים</a><a href="/">למפה</a></nav>
+    </header>
+    <main>
+        <h1>העמוד לא נמצא</h1>
+        <p class="lead">יכול להיות שהמסלול שינה את שמו או שהוסר מהאתר.</p>
+        <div id="suggestions" hidden>
+            <h2>אולי חיפשתם את אחד מאלה?</h2>
+            <ul class="hike-list" id="suggestion-list"></ul>
+        </div>
+        <p class="actions">
+            <a class="btn" href="/">למפת הטיולים</a>
+            <a class="btn btn-secondary" href="/hikes/">לכל המסלולים</a>
+        </p>
+    </main>
+    <footer class="site-footer">
+        נבנה על ידי טל סיטון · <a href="https://github.com/tal-sitton/Hiker" rel="noopener">קוד מקור</a>
+        · המידע על המסלולים נאסף מטיולי, קק״ל ורשות הטבע והגנים
+    </footer>
+    <script>
+        // An old hike URL looks like /hikes/<name-with-dashes>/. Hikes get renamed at the source
+        // (e.g. "מצודת ביריה" -> "מסלול טיול במצודת ביריה"), so suggest hikes whose names
+        // contain most of the words from the old URL.
+        const MAX_SUGGESTIONS = 5;
+        const MIN_MATCHING_WORDS = 0.6;
+
+        function wordsFromPath() {
+            const match = decodeURIComponent(location.pathname).match(/^\/hikes\/([^/]+)/);
+            if (!match) return [];
+            return match[1].split('-').filter(word => word.length > 1);
+        }
+
+        function matchScore(name, words) {
+            const found = words.filter(word => name.includes(word)).length;
+            return found / words.length;
+        }
+
+        async function showSuggestions() {
+            const words = wordsFromPath();
+            if (words.length === 0) return;
+
+            // Written by backend/build_pages.py: each hike's name, length and page URL.
+            const hikes = await (await fetch('/hike-pages.json')).json();
+            const suggestions = hikes
+                .map(hike => ({ hike, score: matchScore(hike.name, words) }))
+                .filter(({ score }) => score >= MIN_MATCHING_WORDS)
+                .sort((a, b) => b.score - a.score || a.hike.name.length - b.hike.name.length)
+                .slice(0, MAX_SUGGESTIONS);
+            if (suggestions.length === 0) return;
+
+            const list = document.getElementById('suggestion-list');
+            for (const { hike } of suggestions) {
+                const item = document.createElement('li');
+                // The name and its source stay together; the length goes to the end of the row.
+                const title = document.createElement('span');
+                const link = document.createElement('a');
+                link.href = hike.url;
+                link.textContent = hike.name;
+                title.appendChild(link);
+                if (hike.source) {
+                    const source = document.createElement('span');
+                    source.className = 'meta source';
+                    source.textContent = hike.source;
+                    title.appendChild(source);
+                }
+                item.appendChild(title);
+                if (hike.length) {
+                    const meta = document.createElement('span');
+                    meta.className = 'meta';
+                    meta.textContent = `${hike.length} ק״מ`;
+                    item.appendChild(meta);
+                }
+                list.appendChild(item);
+            }
+            document.getElementById('suggestions').hidden = false;
+        }
+
+        showSuggestions().catch(() => { /* the page still works without suggestions */ });
+    </script>
+</body>
+</html>
