@@ -27,7 +27,7 @@ function initMap() {
     const lng = parseFloat(urlParams.get('lng')) || DEFAULT_MAP_VIEW.lng;
     const zoom = parseInt(urlParams.get('zoom')) || DEFAULT_MAP_VIEW.zoom;
     mapStyleMode = getMapStyleMode(urlParams.get('mapStyle'));
-    document.getElementById('mapStyle').value = mapStyleMode;
+    showMapStyleSelection(mapStyleMode);
 
     map = L.map('map').setView([lat, lng], zoom);
 
@@ -190,15 +190,86 @@ function setupEventListeners() {
     document.getElementById('resetFilters').addEventListener('click', resetFilters);
     document.getElementById('minimizeBtn').addEventListener('click', toggleSidebar);
     document.getElementById('expandBtn').addEventListener('click', toggleSidebar);
-    document.getElementById('mapStyle').addEventListener('change', event => {
-        updateMapStyle(event.target.value);
-        setMapPanelOpen(false);
-    });
+    setupMapStyleMenu();
     document.getElementById('mapPanelToggle').addEventListener('click', () => {
         setMapPanelOpen(!document.getElementById('mapPanel').classList.contains('is-open'));
     });
     map.on('click', () => setMapPanelOpen(false));
     setupThemeToggle();
+}
+
+// Map-style picker: a themed listbox in place of the browser's native
+// option list, which can't be styled (and is a system sheet on Android).
+function setupMapStyleMenu() {
+    const root = document.getElementById('mapStyle');
+    const button = document.getElementById('mapStyleButton');
+    const menu = document.getElementById('mapStyleMenu');
+    const options = [...menu.querySelectorAll('[role="option"]')];
+
+    const open = () => {
+        menu.hidden = false;
+        button.setAttribute('aria-expanded', 'true');
+        root.classList.add('is-open');
+        (options.find(o => o.getAttribute('aria-selected') === 'true') || options[0]).focus();
+    };
+    const close = (returnFocus) => {
+        if (menu.hidden) return;
+        menu.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+        root.classList.remove('is-open');
+        if (returnFocus) button.focus();
+    };
+    const choose = (option) => {
+        showMapStyleSelection(option.dataset.value);
+        updateMapStyle(option.dataset.value);
+        close(true);
+    };
+
+    button.addEventListener('click', () => (menu.hidden ? open() : close(true)));
+    button.addEventListener('keydown', event => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            open();
+        }
+    });
+    menu.addEventListener('click', event => {
+        const option = event.target.closest('[role="option"]');
+        if (option) choose(option);
+    });
+    menu.addEventListener('keydown', event => {
+        const index = options.indexOf(document.activeElement);
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const step = event.key === 'ArrowDown' ? 1 : -1;
+            options[(index + step + options.length) % options.length].focus();
+        } else if (event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            options[event.key === 'Home' ? 0 : options.length - 1].focus();
+        } else if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            if (index >= 0) choose(options[index]);
+        } else if (event.key === 'Escape') {
+            event.preventDefault();
+            close(true);
+        } else if (event.key === 'Tab') {
+            close(false);
+        }
+    });
+    document.addEventListener('pointerdown', event => {
+        if (!root.contains(event.target)) close(false);
+    });
+}
+
+function showMapStyleSelection(mode) {
+    const menu = document.getElementById('mapStyleMenu');
+    menu.querySelectorAll('[role="option"]').forEach(option => {
+        const selected = option.dataset.value === mode;
+        option.setAttribute('aria-selected', String(selected));
+        if (selected) {
+            document.getElementById('mapStyleCurrent').textContent =
+                option.querySelector('.map-style-name').textContent;
+        }
+    });
 }
 
 // On phones the map-style menu and legend sit behind one layers button.
@@ -815,7 +886,7 @@ function createDifficultyIcon(colors, selected) {
     // The plate keeps it visible over the hiking map's own coloured trails.
     const width = selected ? 34 : 26;
     const height = selected ? 39 : 30;
-    const plate = selected ? '#000' : '#1f2d38';
+    const plate = selected ? '#0b1e2b' : '#163447';
     return L.divIcon({
         className: 'difficulty-marker-wrapper',
         html: `

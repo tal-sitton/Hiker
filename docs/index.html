@@ -123,12 +123,18 @@
             <button id="mapPanelToggle" class="map-panel-toggle" type="button" aria-expanded="false" aria-controls="mapPanelBody" aria-label="סוג מפה ומקרא"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2.5 8 12 13l9.5-5L12 3Z"/><path d="m2.5 12.5 9.5 5 9.5-5"/><path d="m2.5 17 9.5 5 9.5-5" opacity=".55"/></svg></button>
             <div class="map-panel-body" id="mapPanelBody">
             <div class="map-style-control">
-                <label for="mapStyle">מפה</label>
-                <select id="mapStyle">
-                    <option value="auto">אוטומטי</option>
-                    <option value="osm">OpenStreetMap</option>
-                    <option value="israel">מפת סימון שבילים</option>
-                </select>
+                <span class="map-style-label" id="mapStyleLabel">מפה</span>
+                <div class="map-style-select" id="mapStyle">
+                    <button type="button" class="map-style-button" id="mapStyleButton" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="mapStyleLabel mapStyleButton">
+                        <span class="map-style-current" id="mapStyleCurrent">אוטומטי</span>
+                        <svg class="map-style-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 4.5 3 3 3-3"/></svg>
+                    </button>
+                    <ul class="map-style-menu" id="mapStyleMenu" role="listbox" aria-labelledby="mapStyleLabel" hidden>
+                        <li role="option" data-value="auto" tabindex="-1"><span class="map-style-name">אוטומטי</span><span class="map-style-hint">מפת שבילים בזום קרוב</span></li>
+                        <li role="option" data-value="osm" tabindex="-1"><span class="map-style-name">OpenStreetMap</span><span class="map-style-hint">מפת דרכים כללית</span></li>
+                        <li role="option" data-value="israel" tabindex="-1"><span class="map-style-name">מפת סימון שבילים</span><span class="map-style-hint">Israel Hiking Map</span></li>
+                    </ul>
+                </div>
             </div>
             <ul class="map-legend" aria-label="רמת קושי">
                 <li><span class="blaze diff-easy" aria-hidden="true"></span>קל</li>
