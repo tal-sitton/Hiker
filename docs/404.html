@@ -7,19 +7,35 @@
     <meta name="robots" content="noindex">
     <!-- GitHub Pages serves this file at whatever URL was missing, so every link here starts with "/" -->
     <link rel="icon" href="/favicon.png">
-    <link rel="stylesheet" href="/pages.css">
-    <style>
-        .source { margin-inline-start: 8px; }
-    </style>
+    <script>
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem('theme'); } catch (e) {}
+            var dark = saved === 'dark';
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;600;700&family=Secular+One&display=swap">
+    <link rel="stylesheet" href="/tokens.css?v=20261219-r26">
+    <link rel="stylesheet" href="/pages.css?v=20261219-r26">
+    <script src="/theme.js?v=20261219-r26" defer></script>
 </head>
 <body>
     <header class="site-header">
-        <a class="brand" href="/"><img src="/favicon.png" alt="" width="32" height="32">הייקר</a>
-        <nav><a href="/hikes/">כל המסלולים</a><a href="/">למפה</a></nav>
+        <a class="brand" href="/"><img src="/favicon.png" alt="" width="40" height="40"><span class="brand-lockup"><span class="brand-name">הייקר</span><span class="brand-tag">מסלולי טיול בכל הארץ</span></span></a>
+        <nav><a href="/hikes/">כל המסלולים</a><a href="/">למפה</a><button class="theme-toggle" type="button" data-theme-toggle aria-label="מעבר למצב כהה"><svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg></button></nav>
     </header>
     <main>
         <h1>העמוד לא נמצא</h1>
         <p class="lead">יכול להיות שהמסלול שינה את שמו או שהוסר מהאתר.</p>
+        <form class="list-tools" role="search" action="/hikes/" method="get">
+            <div class="list-search">
+                <label class="search-field"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" name="q" placeholder="שם מסלול או מקום" aria-label="חיפוש מסלול לפי שם או מקום" autocomplete="off" enterkeyhint="search"></label>
+                <button type="submit" class="btn btn-secondary">חיפוש</button>
+            </div>
+        </form>
         <div id="suggestions" hidden>
             <h2>אולי חיפשתם את אחד מאלה?</h2>
             <ul class="hike-list" id="suggestion-list"></ul>
@@ -30,8 +46,8 @@
         </p>
     </main>
     <footer class="site-footer">
-        נבנה על ידי טל סיטון · <a href="https://github.com/tal-sitton/Hiker" rel="noopener">קוד מקור</a>
-        · המידע על המסלולים נאסף מטיולי, קק״ל ורשות הטבע והגנים
+        <p>המידע על המסלולים נאסף מטיולי, קק״ל ורשות הטבע והגנים. הפרטים המלאים של כל מסלול נמצאים באתר המקור.</p>
+        <p>נבנה על ידי טל סיטון · <a href="https://github.com/tal-sitton/Hiker" rel="noopener">קוד מקור</a> · <a href="https://www.paypal.com/donate/?hosted_button_id=QFJWKB7U7Y8VL" rel="noopener">לתרומה</a></p>
     </footer>
     <script>
         // An old hike URL looks like /hikes/<name-with-dashes>/. Hikes get renamed at the source
@@ -65,27 +81,34 @@
             if (suggestions.length === 0) return;
 
             const list = document.getElementById('suggestion-list');
+            const BLAZE = { 'קל': 'diff-easy', 'בינוני': 'diff-medium', 'קשה': 'diff-hard' };
             for (const { hike } of suggestions) {
                 const item = document.createElement('li');
-                // The name and its source stay together; the length goes to the end of the row.
-                const title = document.createElement('span');
+                const blaze = document.createElement('span');
+                blaze.className = `blaze ${BLAZE[hike.difficulty] || 'diff-unknown'}`;
+                blaze.setAttribute('aria-hidden', 'true');
+                item.appendChild(blaze);
+                const text = document.createElement('span');
+                text.className = 'row-text';
                 const link = document.createElement('a');
                 link.href = hike.url;
                 link.textContent = hike.name;
-                title.appendChild(link);
+                const meta = document.createElement('span');
+                meta.className = 'meta';
+                const km = document.createElement('span');
+                km.className = hike.length ? 'km' : 'km is-unknown';
+                km.textContent = hike.length ? `${hike.length} ק״מ` : 'אורך לא ידוע';
+                meta.appendChild(km);
+                const diff = document.createElement('span');
+                diff.textContent = hike.difficulty || 'קושי לא ידוע';
+                meta.appendChild(diff);
                 if (hike.source) {
                     const source = document.createElement('span');
-                    source.className = 'meta source';
                     source.textContent = hike.source;
-                    title.appendChild(source);
+                    meta.appendChild(source);
                 }
-                item.appendChild(title);
-                if (hike.length) {
-                    const meta = document.createElement('span');
-                    meta.className = 'meta';
-                    meta.textContent = `${hike.length} ק״מ`;
-                    item.appendChild(meta);
-                }
+                text.append(link, meta);
+                item.appendChild(text);
                 list.appendChild(item);
             }
             document.getElementById('suggestions').hidden = false;
