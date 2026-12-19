@@ -1,0 +1,80 @@
+/*
+ * Hiker design tokens, shared by the map app (styles.css) and the static
+ * pages built in CI (pages.css). The theme is set on <html data-theme> by a
+ * small inline script in each page's <head>, from the saved choice or the
+ * system setting, so both surfaces always agree.
+ */
+:root {
+    color-scheme: light;
+
+    --surface: #ffffff;
+    --surface-glass: rgba(255, 255, 255, 0.94);
+    --page: #f4f8fa;
+    --stone: #e4eef4;
+    --stone-line: #c8dae4;
+    --ink: #163447;
+    --ink-2: #3d5a6b;
+    /* Muted text: 4.8:1 on --stone, 5.3:1 on --page. */
+    --ink-3: #4f6a7b;
+
+    /* Lake blue: filled controls, active states. */
+    --accent: #1d6b8c;
+    --accent-ink: #ffffff;
+
+    --trail-green: #1f8a3b;
+    --trail-blue: #1b5fc1;
+    --trail-red: #d2231c;
+    --trail-none: #8d969c;
+    --blaze-white: #ffffff;
+    --shadow: rgba(22, 52, 71, 0.25);
+
+    --font-body: 'IBM Plex Sans Hebrew', 'Segoe UI', Arial, sans-serif;
+    --font-display: 'Secular One', 'IBM Plex Sans Hebrew', Arial, sans-serif;
+
+    --radius: 6px;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface: #13232f;
+    --surface-glass: rgba(19, 35, 47, 0.94);
+    --page: #0f1e28;
+    --stone: #0c1922;
+    --stone-line: #284152;
+    --ink: #e2edf3;
+    --ink-2: #aec3cf;
+    --ink-3: #86a2b2;
+
+    --accent: #5fb0db;
+    --accent-ink: #0c1922;
+
+    /* Slightly brighter trail colours so they hold up on dark surfaces. */
+    --trail-green: #3fae5c;
+    --trail-blue: #4d8ef0;
+    --trail-red: #ef5148;
+    --trail-none: #8d969c;
+    --blaze-white: #e8ecee;
+    --shadow: rgba(0, 0, 0, 0.5);
+}
+
+/* The trail blaze: white / colour / white, as painted on Israeli trails. */
+.blaze {
+    --c: var(--trail-none);
+    flex: 0 0 auto;
+    display: inline-block;
+    width: 14px;
+    height: 12px;
+    border-radius: 2px;
+    background: linear-gradient(to bottom, var(--blaze-white) 0 32%, var(--c) 32% 68%, var(--blaze-white) 68%);
+    box-shadow: 0 0 0 1px var(--stone-line);
+}
+
+.diff-easy { --c: var(--trail-green); }
+.diff-medium { --c: var(--trail-blue); }
+.diff-hard { --c: var(--trail-red); }
+.diff-unknown { --c: var(--trail-none); }
+
+::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+}

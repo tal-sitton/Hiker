@@ -3,34 +3,6 @@
  * the painted white/colour/white "blaze" is the one decorative element.
  * Everything else stays quiet so the map and the blazes carry the page.
  */
-:root {
-    color-scheme: light;
-
-    --surface: #ffffff;
-    --surface-glass: rgba(255, 255, 255, 0.94);
-    --stone: #e4eef4;
-    --stone-line: #c8dae4;
-    --ink: #163447;
-    --ink-2: #3d5a6b;
-    --ink-3: #557183;
-
-    /* Lake blue: filled controls, active states. */
-    --accent: #1d6b8c;
-    --accent-ink: #ffffff;
-
-    --trail-green: #1f8a3b;
-    --trail-blue: #1b5fc1;
-    --trail-red: #d2231c;
-    --trail-none: #8d969c;
-    --blaze-white: #ffffff;
-    --shadow: rgba(22, 52, 71, 0.25);
-
-    --font-body: 'IBM Plex Sans Hebrew', 'Segoe UI', Arial, sans-serif;
-    --font-display: 'Secular One', 'IBM Plex Sans Hebrew', Arial, sans-serif;
-
-    --radius: 6px;
-}
-
 * {
     margin: 0;
     padding: 0;
@@ -66,24 +38,6 @@ input {
     height: 100vh;
     min-width: 0;
 }
-
-/* ---------- Blaze (trail mark) ---------- */
-
-.blaze {
-    --c: var(--trail-none);
-    flex: 0 0 auto;
-    display: inline-block;
-    width: 14px;
-    height: 12px;
-    border-radius: 2px;
-    background: linear-gradient(to bottom, var(--blaze-white) 0 32%, var(--c) 32% 68%, var(--blaze-white) 68%);
-    box-shadow: 0 0 0 1px var(--stone-line);
-}
-
-.diff-easy { --c: var(--trail-green); }
-.diff-medium { --c: var(--trail-blue); }
-.diff-hard { --c: var(--trail-red); }
-.diff-unknown { --c: var(--trail-none); }
 
 /* ---------- Sidebar ---------- */
 
@@ -146,8 +100,8 @@ input {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     background: var(--surface);
     border: 1px solid var(--stone-line);
     border-radius: var(--radius);
@@ -159,21 +113,24 @@ input {
     border-color: var(--ink-3);
 }
 
-/* Show the icon of the theme you'd switch to. */
-.icon-btn .icon-sun,
-:root[data-theme="dark"] .icon-btn .icon-moon {
+/* Every theme switch shows the icon of the theme you'd switch to. */
+[data-theme-toggle] .icon-sun,
+:root[data-theme="dark"] [data-theme-toggle] .icon-moon {
     display: none;
 }
 
-:root[data-theme="dark"] .icon-btn .icon-sun {
+:root[data-theme="dark"] [data-theme-toggle] .icon-sun {
     display: block;
 }
 
 .minimize-btn {
     position: relative;
     flex: 0 0 auto;
-    width: 40px;
-    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
     background: var(--surface);
     border: 1px solid var(--stone-line);
     border-radius: var(--radius);
@@ -185,18 +142,6 @@ input {
     border-color: var(--ink-3);
 }
 
-.collapse-icon,
-.expand-btn span {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    display: block;
-    width: 8px;
-    height: 10px;
-    background: currentColor;
-    clip-path: polygon(0 0, 100% 50%, 0 100%);
-    transform: translate(-50%, -50%);
-}
 
 .expand-btn {
     position: fixed;
@@ -214,16 +159,10 @@ input {
     z-index: 1100;
 }
 
-.expand-btn span {
-    transform: translate(-50%, -50%) rotate(180deg);
-}
-
-.sidebar h3 {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: 18px;
-    line-height: 1.2;
-    color: var(--ink);
+.expand-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 /* ---------- Filters ---------- */
@@ -243,6 +182,9 @@ input {
 
 .filter-status {
     /* Keeps the row the same height whether or not the reset button shows. */
+    position: sticky;
+    top: 0;
+    z-index: 3;
     min-height: 57px;
     display: flex;
     align-items: center;
@@ -265,79 +207,172 @@ input {
 .filter-summary strong {
     color: var(--ink);
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 
-.mobile-tabs {
-    display: none;
+.filter-group {
+    min-width: 0;
+    margin: 0;
+    padding: 14px 20px 16px;
+    border: 0;
 }
 
-.tab-btn {
-    flex: 1;
-    min-height: 44px;
-    background: transparent;
-    border: none;
-    border-bottom: 3px solid transparent;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ink-3);
-    cursor: pointer;
+.filter-group + .filter-group {
+    border-top: 1px solid var(--stone);
 }
 
-.tab-btn.active {
+.filter-group legend {
+    float: left; /* lets the legend sit inside the padding like a heading */
+    width: 100%;
+    margin-bottom: 10px;
+    font-family: var(--font-display);
+    font-size: 17px;
+    line-height: 1.2;
     color: var(--ink);
-    border-bottom-color: var(--ink);
 }
 
-.section-header {
-    display: flex;
-    justify-content: space-between;
+.filter-group legend + * {
+    clear: both;
+}
+
+/* One chip for every choice: difficulty, length presets, features. */
+.chip {
+    position: relative;
+    display: inline-flex;
     align-items: center;
-    padding: 16px 20px 8px;
+    gap: 7px;
+    min-height: 36px;
+    padding: 3px 13px;
+    background: var(--surface);
+    border: 1px solid var(--stone-line);
+    border-radius: 18px;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.2;
     cursor: pointer;
     user-select: none;
 }
 
-.section-header h3 {
-    flex: 1;
+.chip:hover {
+    border-color: var(--ink-3);
+}
+
+.chip input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+.chip:has(input:checked),
+.chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+}
+
+.chip:has(input:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+
+.chip-blaze:has(input:checked) .blaze {
+    box-shadow: 0 0 0 1px var(--accent-ink);
+}
+
+.difficulty-options,
+.length-presets,
+.tag-group-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.length-presets {
+    margin-bottom: 14px;
+}
+
+.check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    color: var(--ink-2);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.check-row[hidden] {
+    display: none;
+}
+
+.check-row input,
+.switch input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    flex: 0 0 auto;
+}
+
+/* Collapsible "features" group: a real button with its state in words. */
+.section-toggle {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "title icon" "state icon";
+    align-items: center;
+    width: 100%;
+    gap: 2px 12px;
+    padding: 0;
+    background: none;
+    border: 0;
+    text-align: start;
+    cursor: pointer;
+}
+
+.section-toggle-title {
+    grid-area: title;
+    font-family: var(--font-display);
+    font-size: 17px;
+    line-height: 1.2;
+    color: var(--ink);
+}
+
+.section-toggle-state {
+    grid-area: state;
+    color: var(--ink-3);
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.section-toggle-state.has-selection {
+    color: var(--accent);
+    font-weight: 600;
 }
 
 .toggle-icon {
+    grid-area: icon;
     width: 8px;
     height: 8px;
     border-left: 2px solid var(--ink-3);
     border-bottom: 2px solid var(--ink-3);
-    transform: rotate(135deg);
+    transform: rotate(-45deg);
     transition: transform 0.2s ease;
 }
 
-.section-header.collapsed .toggle-icon {
-    transform: rotate(-45deg);
+.section-toggle[aria-expanded="true"] .toggle-icon {
+    transform: rotate(135deg);
 }
 
 .section-content {
-    padding: 4px 20px 16px;
-    overflow: hidden;
-    animation: slideDown 0.25s ease;
+    padding-top: 14px;
 }
 
-.section-content + .section-header {
-    border-top: 1px solid var(--stone);
-}
-
-.section-content.collapsed {
-    max-height: 0;
-    padding: 0;
-    animation: slideUp 0.2s ease;
-}
-
-@keyframes slideDown {
-    from { max-height: 0; opacity: 0; }
-    to { max-height: 600px; opacity: 1; }
-}
-
-@keyframes slideUp {
-    from { max-height: 600px; opacity: 1; }
-    to { max-height: 0; opacity: 0; }
+.section-content[hidden] {
+    display: none;
 }
 
 /* Length range */
@@ -392,6 +427,20 @@ input {
     border: none;
 }
 
+.range-slider input[type="range"]:focus-visible {
+    outline: none;
+}
+
+.range-slider input[type="range"]:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.range-slider input[type="range"]:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
 .range-slider-track {
     position: absolute;
     width: 100%;
@@ -422,7 +471,7 @@ input {
 
 .range-inputs input {
     width: 100%;
-    min-height: 36px;
+    min-height: 44px;
     padding: 6px 10px;
     border: 1px solid var(--stone-line);
     border-radius: var(--radius);
@@ -434,10 +483,6 @@ input {
 .range-inputs input:focus {
     outline: 2px solid var(--ink);
     outline-offset: -1px;
-}
-
-.length-display {
-    display: none;
 }
 
 /* Tags */
@@ -467,8 +512,7 @@ input {
     box-shadow: 0 1px 2px var(--shadow);
 }
 
-.tag-logic-toggle input,
-.tag-checkbox input {
+.tag-logic-toggle input {
     position: absolute;
     opacity: 0;
     width: 1px;
@@ -476,17 +520,9 @@ input {
     pointer-events: none;
 }
 
-.tag-logic-toggle label:has(input:focus-visible),
-.tag-checkbox:has(input:focus-visible) {
+.tag-logic-toggle label:has(input:focus-visible) {
     outline: 2px solid var(--ink);
     outline-offset: 2px;
-}
-
-.tag-logic-help {
-    margin: 6px 0 14px;
-    color: var(--ink-3);
-    font-size: 13px;
-    line-height: 1.45;
 }
 
 .tag-filter {
@@ -496,50 +532,11 @@ input {
     margin-top: 14px;
 }
 
-.tag-group h4 {
+.tag-group h3 {
     margin-bottom: 6px;
     color: var(--ink-2);
     font-size: 13px;
     font-weight: 600;
-}
-
-.tag-group-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.tag-checkbox {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    min-height: 32px;
-    padding: 3px 12px;
-    background: var(--surface);
-    border: 1px solid var(--stone-line);
-    border-radius: 16px;
-    color: var(--ink);
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.tag-checkbox:hover {
-    border-color: var(--ink-3);
-}
-
-.tag-checkbox:has(input:checked) {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
-}
-
-.filter-actions {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    padding: 10px 20px 14px;
-    background: var(--surface);
-    border-top: 1px solid var(--stone);
 }
 
 .btn-reset {
@@ -558,19 +555,132 @@ input {
     background: var(--stone);
 }
 
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+/* About Hiker, at the end of the filters on phones (the desktop has the footer). */
+.sheet-about {
+    display: none;
+    padding: 16px 20px 24px;
+    border-top: 1px solid var(--stone);
+    color: var(--ink-3);
+    font-size: 13px;
+}
+
+.sheet-about-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin-top: 8px;
+}
+
+.sheet-about a {
+    display: inline-block;
+    padding: 6px 0;
+    color: var(--ink);
+    text-underline-offset: 3px;
+}
+
+/* Tabs */
+
+.tab-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-3);
+    cursor: pointer;
+}
+
+.tab-btn.active {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+}
+
+.tab-count,
+.tab-badge {
+    min-width: 22px;
+    padding: 0 6px;
+    border-radius: 11px;
+    background: var(--stone);
+    color: var(--ink-2);
+    font-size: 12px;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+}
+
+.tab-badge {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.tab-badge[hidden],
+.tab-count:empty {
+    display: none;
 }
 
 /* ---------- Hike list ---------- */
+
+/* Sheet heights live in CSS; script.js measures them through this probe. */
+:root {
+    --sheet-peek: 0px;
+    --sheet-open: 0px;
+}
+
+.sheet-probe {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.search-field {
+    position: relative;
+    display: block;
+}
+
+.search-field svg {
+    position: absolute;
+    inset-inline-start: 12px;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    transform: translateY(-50%);
+    color: var(--ink-3);
+    pointer-events: none;
+}
+
+.search-field input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 38px 8px 12px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--page);
+    border: 1px solid var(--stone-line);
+    border-radius: var(--radius);
+}
+
+.search-field input::placeholder {
+    color: var(--ink-3);
+}
+
+.search-field input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+}
+
+.search-field input::-webkit-search-cancel-button {
+    cursor: pointer;
+}
 
 .hikes-list {
     background: var(--surface);
@@ -580,18 +690,41 @@ input {
     position: sticky;
     top: 0;
     z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    display: grid;
+    gap: 8px;
     padding: 12px 20px 10px;
     background: var(--surface);
     border-bottom: 1px solid var(--stone-line);
     box-shadow: 0 2px 4px -2px var(--shadow);
 }
 
-.hikes-list-head h3 #hikeCount {
+.hikes-count {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.2;
+}
+
+.hikes-count #hikeCount {
     font-variant-numeric: tabular-nums;
+}
+
+.list-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+}
+
+.switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    color: var(--ink-2);
+    font-size: 14px;
+    cursor: pointer;
 }
 
 .sort-controls {
@@ -606,7 +739,7 @@ input {
 }
 
 .sort-controls select {
-    min-height: 32px;
+    min-height: 44px;
     padding: 2px 8px;
     border: 1px solid var(--stone-line);
     border-radius: var(--radius);
@@ -620,19 +753,34 @@ input {
 }
 
 .hikes-list .hike-row {
-    display: grid;
-    grid-template-columns: 14px 1fr;
-    column-gap: 12px;
-    padding: 11px 20px 12px;
     border-bottom: 1px solid var(--stone);
-    cursor: pointer;
-    /* ~860 rows: let the browser skip layout/paint for rows off screen. */
+    /* ~900 rows: let the browser skip layout/paint for rows off screen. */
     content-visibility: auto;
     contain-intrinsic-size: auto 64px;
 }
 
-.hikes-list .hike-row .blaze {
+.hike-row-btn {
+    display: grid;
+    grid-template-columns: 14px 1fr;
+    column-gap: 12px;
+    width: 100%;
+    padding: 11px 20px 12px;
+    background: none;
+    border: 0;
+    text-align: start;
+    cursor: pointer;
+}
+
+.hike-row-btn:focus-visible {
+    outline-offset: -2px;
+}
+
+.hike-row-btn .blaze {
     margin-top: 6px;
+}
+
+.hike-row-text {
+    min-width: 0;
 }
 
 .hikes-list .hike-row:hover {
@@ -641,14 +789,19 @@ input {
 
 .hikes-list li.active {
     background: var(--stone);
-    box-shadow: inset -4px 0 0 var(--ink);
+}
+
+.hikes-list li.active .hike-item-title {
+    color: var(--accent);
 }
 
 .hike-item-title {
+    display: block;
     font-weight: 600;
     font-size: 15px;
     line-height: 1.35;
     color: var(--ink);
+    overflow-wrap: anywhere;
 }
 
 .hike-item-info {
@@ -666,7 +819,16 @@ input {
     font-variant-numeric: tabular-nums;
 }
 
+.km.is-unknown {
+    color: var(--ink-3);
+    font-weight: 400;
+    font-style: normal;
+}
+
 .list-message {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
     padding: 32px 24px;
     text-align: center;
     color: var(--ink-2);
@@ -674,9 +836,12 @@ input {
 
 .list-message small {
     display: block;
-    margin-top: 6px;
     color: var(--ink-3);
     font-size: 13px;
+}
+
+.list-message .btn-reset {
+    margin-top: 8px;
 }
 
 /* ---------- Map ---------- */
@@ -866,8 +1031,9 @@ input {
 }
 
 .map-status.is-empty {
-    background: var(--trail-red);
-    color: var(--surface);
+    background: var(--surface);
+    border: 1px solid var(--ink-3);
+    color: var(--ink);
 }
 
 /* Markers: painted blazes on the map */
@@ -898,9 +1064,11 @@ input {
 .leaflet-container .marker-cluster-small div,
 .leaflet-container .marker-cluster-medium div,
 .leaflet-container .marker-cluster-large div {
-    width: 30px;
-    height: 30px;
+    width: calc(100% - 10px);
+    height: calc(100% - 10px);
     margin: 5px;
+    display: grid;
+    place-items: center;
     border-radius: 50%;
     border: 2px solid var(--ink);
     background: var(--surface);
@@ -910,9 +1078,27 @@ input {
     font-variant-numeric: tabular-nums;
 }
 
+/* Big clusters read by a heavier ring, not an inverted colour. */
+.leaflet-container .marker-cluster-medium div {
+    border-width: 2.5px;
+}
+
 .leaflet-container .marker-cluster-large div {
-    background: var(--ink);
-    color: var(--surface);
+    border-width: 3px;
+    font-size: 13px;
+}
+
+.leaflet-container .marker-cluster div {
+    line-height: 1;
+}
+
+.cluster-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 /* Popup */
@@ -966,7 +1152,7 @@ input {
 .leaflet-container a.popup-source {
     display: inline-flex;
     align-items: center;
-    min-height: 36px;
+    min-height: 44px;
     padding: 0 12px;
     border-radius: var(--radius);
     background: var(--accent);
@@ -980,15 +1166,237 @@ input {
     background: var(--ink-2);
 }
 
+.popup-actions {
+    display: grid;
+    gap: 8px;
+}
+
+.leaflet-container a.popup-source {
+    justify-content: center;
+}
+
+/* Page, navigate, share: one row under the source button. */
+.popup-secondary {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 6px;
+}
+
+.leaflet-container .popup-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 0 10px;
+    background: none;
+    border: 1px solid var(--stone-line);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.leaflet-container .popup-more:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.leaflet-container a.popup-more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--stone-line);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.popup-facts .km.is-unknown {
+    font-weight: 400;
+}
+
+/* "Hike from the link wasn't found" */
+.map-notice {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    max-width: min(440px, calc(100% - 140px));
+    padding: 8px 8px 8px 14px;
+    background: var(--surface);
+    border: 1px solid var(--stone-line);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 14px var(--shadow);
+    color: var(--ink);
+    font-size: 14px;
+    transform: translateX(-50%);
+}
+
+.map-notice[hidden] {
+    display: none;
+}
+
+.map-notice button {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: -6px -4px -6px 0;
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
+    color: var(--ink-3);
+    cursor: pointer;
+}
+
+.map-notice .map-notice-action {
+    width: auto;
+    padding: 0 10px;
+    margin: -6px 0;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.map-notice button:hover {
+    background: var(--stone);
+}
+
+/* Phone-only pieces, hidden on the desktop layout. */
+/* Phone-only pieces, hidden on the desktop layout. */
+.sheet-handle,
+.map-brand,
+.map-fab {
+    display: none;
+}
+
+/* Desktop and phone share the two tabs: the hikes (search first) and the
+   filters. On a phone they also head the draggable sheet. */
+.sheet-head {
+    display: block;
+    flex-shrink: 0;
+}
+
+.mobile-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--stone-line);
+}
+
+.filter-section,
+.hikes-list {
+    display: none;
+}
+
+.filter-section.active,
+.hikes-list.active {
+    display: block;
+}
+
+/* The tab already says how many; the heading stays for screen readers. */
+.hikes-count {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* Desktop: "near me" sits under the zoom buttons. */
+.map-locate-btn {
+    position: absolute;
+    top: 84px;
+    left: 10px;
+    z-index: 999;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    background: var(--surface);
+    border: 2px solid var(--stone-line);
+    border-radius: 4px;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.map-locate-btn:hover {
+    background: var(--stone);
+}
+
+.map-locate-btn.is-busy svg {
+    animation: locate-pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes locate-pulse {
+    from { opacity: 1; }
+    to { opacity: 0.3; }
+}
+
+/* "All hikes, by region": the way from the list to the browsable pages. */
+.browse-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--stone-line);
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.browse-link svg {
+    flex: none;
+}
+
+.browse-link:hover span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.browse-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -3px;
+}
+
 .leaflet-container a.leaflet-popup-close-button {
-    left: 4px;
+    left: 0;
     right: auto;
+    top: 0;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
     color: var(--ink-3);
 }
 
-.leaflet-bottom {
-    margin-bottom: 28px;
+/* Room for the bigger close button. */
+.leaflet-popup-content .popup-title {
+    padding-left: 26px;
 }
+
 
 /* ---------- Footer ---------- */
 
@@ -1000,6 +1408,8 @@ footer {
     right: 0;
     display: flex;
     justify-content: center;
+    /* Links (24px tap rows) and the plain text share one centre line. */
+    align-items: center;
     gap: 18px;
     padding: 5px 14px;
     background: var(--surface-glass);
@@ -1010,30 +1420,11 @@ footer {
 }
 
 footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     color: var(--ink);
     text-underline-offset: 3px;
-}
-
-/* ---------- Loading ---------- */
-
-.loading {
-    text-align: center;
-    padding: 20px;
-    color: var(--ink-3);
-}
-
-.spinner {
-    border: 3px solid var(--stone-line);
-    border-top-color: var(--ink);
-    border-radius: 50%;
-    width: 26px;
-    height: 26px;
-    animation: spin 0.9s linear infinite;
-    margin: 10px auto;
-}
-
-@keyframes spin {
-    to { transform: rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1047,31 +1438,7 @@ footer a {
 
 /* ---------- Dark mode ---------- */
 
-:root[data-theme="dark"] {
-    color-scheme: dark;
-    --surface: #13232f;
-    --surface-glass: rgba(19, 35, 47, 0.94);
-    --stone: #0c1922;
-    --stone-line: #284152;
-    --ink: #e2edf3;
-    --ink-2: #aec3cf;
-    --ink-3: #86a2b2;
 
-    --accent: #5fb0db;
-    --accent-ink: #0c1922;
-
-    /* Slightly brighter trail colours so they hold up on dark surfaces. */
-    --trail-green: #3fae5c;
-    --trail-blue: #4d8ef0;
-    --trail-red: #ef5148;
-    --trail-none: #8d969c;
-    --blaze-white: #e8ecee;
-    --shadow: rgba(0, 0, 0, 0.5);
-}
-
-:root[data-theme="dark"] .map-status.is-empty {
-    color: #fff;
-}
 
 .leaflet-popup-tip {
     background: var(--surface);
@@ -1101,6 +1468,10 @@ footer a {
     color: var(--ink-2);
 }
 
+.filter-hint {
+    color: var(--ink-3);
+}
+
 .leaflet-control-scale-line {
     /* "100 km" is a Latin unit: keep it left-to-right inside the RTL page. */
     direction: ltr;
@@ -1111,70 +1482,244 @@ footer a {
     text-shadow: none;
 }
 
-/* ---------- Mobile ---------- */
+/* ---------- Phone: map on top, a bottom sheet for the list ---------- */
 
 @media (max-width: 768px) {
-    .collapse-icon {
-        transform: translate(-50%, -50%) rotate(-90deg);
-    }
-
-    footer {
-        position: fixed;
-        padding-bottom: max(5px, env(safe-area-inset-bottom));
-        transform: translateY(0);
-        opacity: 1;
-        pointer-events: auto;
-        will-change: opacity, transform;
-    }
-
-    footer.is-collapsed {
-        transform: translateY(100%);
-        opacity: 0;
-        pointer-events: none;
-    }
-
     .container {
-        flex-direction: column;
+        flex-direction: column-reverse;
         height: 100vh;
         height: 100dvh;
     }
 
-    .sidebar {
-        width: 100%;
-        min-width: 0;
-        height: 50vh;
-        max-height: 50vh;
-        border-left: none;
-        border-bottom: 1px solid var(--stone-line);
-        transition: height 0.3s ease, max-height 0.3s ease;
-        will-change: height;
+    .map-container {
+        min-height: 0;
+        flex: 1;
     }
 
+    /* Heights: keep in sync with sheetHeightFor() in script.js.
+       Closed, the sheet is just its head (handle + tabs); open, it leaves a
+       quarter of the screen to the map. */
+    :root {
+        --sheet-peek: calc(88px + env(safe-area-inset-bottom, 0px));
+        --sheet-open: 75vh;
+    }
+
+    @supports (height: 1dvh) {
+        :root {
+            --sheet-open: 75dvh;
+        }
+    }
+
+    /* No pull-to-refresh or bounce fighting the sheet drag. */
+    html,
+    body {
+        overscroll-behavior: none;
+    }
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        height: var(--sheet-open);
+        border-left: none;
+        border-top: 1px solid var(--stone-line);
+        border-radius: 14px 14px 0 0;
+        box-shadow: 0 -4px 16px var(--shadow);
+        transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        z-index: 1001;
+    }
+
+    .sidebar[data-sheet="peek"] {
+        height: var(--sheet-peek);
+    }
+
+    .sidebar.is-dragging {
+        transition: none;
+        user-select: none;
+    }
+
+    /* The whole head is the drag zone. */
+    .sheet-head {
+        display: block;
+        flex-shrink: 0;
+        touch-action: none;
+        user-select: none;
+        cursor: grab;
+    }
+
+    .sidebar.is-dragging .sheet-head {
+        cursor: grabbing;
+    }
+
+    .sheet-handle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 36px;
+        background: none;
+        border: 0;
+        border-radius: 14px 14px 0 0;
+        cursor: inherit;
+    }
+
+    .sheet-handle span {
+        width: 48px;
+        height: 5px;
+        border-radius: 3px;
+        background: var(--ink-3);
+        opacity: 0.85;
+    }
+
+    .sheet-handle:focus-visible {
+        outline-offset: -3px;
+    }
+
+    /* A sidebar minimized on a wide screen is still the sheet here: the
+       phone layout has no expand button to bring it back. */
     .sidebar.minimized {
         margin-left: 0;
-        height: 64px;
-        max-height: 64px;
         visibility: visible;
         pointer-events: auto;
     }
 
+    /* The brand moves onto the map; the heading stays for screen readers. */
     .sidebar-header {
-        flex-shrink: 0;
-        min-height: 64px;
-        padding: 10px 14px;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        padding: 0;
+        min-height: 0;
     }
 
-    .sidebar h1 {
-        font-size: 26px;
+    .minimize-btn,
+    .expand-btn,
+    .sidebar-header .icon-btn {
+        display: none !important;
     }
 
-    .sidebar .logo {
-        width: 34px;
+    /* Same place and size as the header name on the other pages
+       (pages.css, phones): top right, 28px mark, 22px name. */
+    .map-brand {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 1000;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding-block: 5px;
+        padding-inline: 8px 11px;
+        background: var(--surface-glass);
+        border-radius: var(--radius);
+        box-shadow: 0 1px 4px var(--shadow);
+        color: var(--ink);
+        min-height: 44px;
+        font-family: var(--font-display);
+        font-size: 22px;
+        line-height: 1;
+        pointer-events: none;
     }
 
-    .brand-lockup span {
-        font-size: 13px;
-        margin-top: 3px;
+    /* A bigger thumb and a taller hit row for fingers. */
+    .range-slider { height: 44px; }
+    .range-slider input[type="range"],
+    .range-slider-track { top: 19px; }
+    .range-slider input[type="range"]::-webkit-slider-thumb { width: 28px; height: 28px; }
+    .range-slider input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; }
+
+    /* "Near me" is the outdoor button: low on the right, by the thumb. */
+    .map-fab.map-locate-btn {
+        top: auto;
+        bottom: 66px;
+        left: auto;
+        right: 10px;
+        width: 44px;
+        height: 44px;
+        border: none;
+        border-radius: var(--radius);
+        box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    /* Map buttons stack in the top left corner, opposite the name, where the
+       other pages keep the light/dark button: layers, then light/dark. */
+    .map-fab {
+        position: absolute;
+        top: 62px;
+        left: 10px;
+        z-index: 999;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        background: var(--surface);
+        border: none;
+        border-radius: var(--radius);
+        box-shadow: 0 2px 8px var(--shadow);
+        color: var(--ink);
+        cursor: pointer;
+    }
+
+    .map-fab:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    /* Pinch to zoom on phones: the +/- buttons only crowd the map. */
+    .leaflet-control-zoom {
+        display: none;
+    }
+
+
+    .mobile-tabs {
+        min-height: 52px;
+    }
+
+    .tab-btn {
+        min-height: 52px;
+        font-size: 16px;
+        color: var(--ink-2);
+    }
+
+    .tab-count {
+        background: none;
+        padding: 0;
+        min-width: 0;
+        color: inherit;
+        font-size: inherit;
+        line-height: inherit;
+        font-weight: 700;
+    }
+
+    /* Closed, neither tab is "showing": they're the two ways in. */
+    .sidebar[data-sheet="peek"] .tab-btn.active {
+        border-bottom-color: transparent;
+        color: var(--ink);
+    }
+
+    /* One-row list head: the count is in the tab above. */
+    .hikes-list-head {
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    .hikes-count {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .list-controls {
+        flex-wrap: nowrap;
+        min-height: 44px;
     }
 
     .mobile-tabs {
@@ -1183,51 +1728,49 @@ footer a {
         border-bottom: 1px solid var(--stone-line);
     }
 
-    .filter-section {
-        border-bottom: none;
-        display: none;
-    }
-
-    .filter-section.active {
-        display: block;
-    }
-
+    .filter-section,
     .hikes-list {
         display: none;
+        border-bottom: none;
     }
 
+    .filter-section.active,
     .hikes-list.active {
         display: block;
     }
 
-    .tag-checkbox {
-        min-height: 40px;
-        border-radius: 20px;
+    .sheet-about {
+        display: block;
+    }
+
+    /* The footer's links live in the sheet's "about" block on phones. */
+    footer {
+        display: none !important;
+    }
+
+    .chip {
+        min-height: 44px;
+        border-radius: 22px;
     }
 
     .btn-reset,
     .sort-controls select {
-        min-height: 40px;
+        min-height: 44px;
     }
 
     .filter-status {
         min-height: 61px;
     }
 
-    .map-container {
-        min-height: 0;
-        flex: 1;
-        flex-shrink: 0;
-    }
-
     .map-panel {
         top: 10px;
-        right: 10px;
+        right: auto;
+        left: 10px;
         padding: 0;
         background: none;
         box-shadow: none;
-        /* "start" is the right edge in RTL: keep the button in the corner. */
-        justify-items: start;
+        /* "end" is the left edge in RTL: keep the button in the corner. */
+        justify-items: end;
         font-size: 12px;
     }
 
@@ -1266,7 +1809,7 @@ footer a {
 
     .map-style-button {
         min-width: 0;
-        width: 140px;
+        width: 150px;
         min-height: 36px;
         font-size: 13px;
     }
@@ -1280,8 +1823,9 @@ footer a {
         gap: 2px 9px;
     }
 
-    .sidebar.minimized ~ .map-container .map-panel {
-        right: 10px;
+    .map-notice {
+        top: 64px;
+        max-width: calc(100% - 20px);
     }
 
     /* On narrow screens the attribution would run over the scale ruler
@@ -1293,45 +1837,267 @@ footer a {
         line-height: 1.35;
     }
 
-    /* The footer slides away with the sidebar, so the map's bottom
-       controls drop down to the screen edge instead of leaving its gap. */
-    .sidebar.minimized ~ .map-container .leaflet-bottom {
-        margin-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    .sidebar.minimized ~ .map-container .map-status {
-        bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+    /* No footer over the map on phones: controls sit at its edge. */
+    .leaflet-bottom {
+        margin-bottom: 0;
     }
 
     .map-status {
         left: 10px;
-        bottom: calc(64px + max(env(safe-area-inset-bottom), 28px));
+        bottom: 40px;
         font-size: 12px;
-    }
-
-    .minimize-btn {
-        transition: transform 0.3s ease;
-    }
-
-    .sidebar.minimized .collapse-icon {
-        transform: translate(-50%, -50%) rotate(90deg);
-    }
-
-    .expand-btn {
-        display: none !important;
-    }
-
-    .section-header,
-    .filter-status,
-    .section-content,
-    .filter-actions,
-    .hikes-list-head,
-    .hikes-list .hike-row {
-        padding-left: 15px;
-        padding-right: 15px;
     }
 
     .section-content.collapsed {
         padding: 0;
     }
+
+    .filter-status,
+    .filter-group,
+    .sheet-about,
+    .hikes-list-head,
+    .hike-row-btn {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+}
+
+/* Phones: the sheet's tab already shows the count; the pill speaks up only when nothing matches. */
+@media (max-width: 768px) {
+    /* The plain count is on the sheet; a search or an empty result is said on the map. */
+    .map-status:not(.is-empty):not(.is-search) {
+        display: none;
+    }
+}
+
+/* Dark theme: dim the map's paper so it doesn't glare; pins stay bright. */
+:root[data-theme="dark"] .leaflet-tile-pane {
+    filter: brightness(0.78) contrast(1.08);
+}
+
+.leaflet-container a.popup-more:hover {
+    border-color: var(--ink-3);
+}
+
+.group-note {
+    margin-top: 8px;
+    color: var(--ink-3);
+    font-size: 13px;
+}
+
+/* The layers card opens over the light/dark button below it. */
+.map-panel.is-open ~ .map-fab {
+    visibility: hidden;
+}
+
+/* Without JavaScript the map can't draw: point to the lists, which work. */
+.noscript-note {
+    position: absolute;
+    inset: 50% 16px auto;
+    z-index: 10001;
+    transform: translateY(-50%);
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--stone-line);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 8px var(--shadow);
+    color: var(--ink);
+    text-align: center;
+}
+
+/* Desktop sidebar: all four difficulty chips on one row. */
+.difficulty-options .chip {
+    padding-inline: 10px;
+    gap: 6px;
+}
+
+.noscript-note a {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    /* The open sheet pushes the map's bottom corner up; "near me" steps aside. */
+    .sidebar[data-sheet="open"] ~ .map-container .map-locate-btn {
+        visibility: hidden;
+    }
+}
+
+/* Quick tags already show above; the full list keeps the rest. */
+#tagFilter .chip[data-quick] {
+    display: none;
+}
+
+/* Dark mode: the trail map's light paper needs more dimming than road tiles. */
+:root[data-theme="dark"] .leaflet-gl-layer,
+:root[data-theme="dark"] .ihm-raster {
+    filter: brightness(0.85);
+}
+
+.map-status button {
+    margin-inline-start: 8px;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.map-status.is-empty,
+.map-status.is-search {
+    pointer-events: auto;
+}
+
+.map-status.is-search {
+    border: 1px solid var(--accent);
+}
+
+@media (max-width: 768px) {
+    /* On phones the pill is a control: a 44px row with a real clear button. */
+    .map-status.is-search,
+    .map-status.is-empty {
+        display: flex;
+        align-items: center;
+        max-width: calc(100% - 80px);
+        min-height: 44px;
+        padding: 0 4px 0 12px;
+        font-size: 13px;
+    }
+    .map-status .map-status-text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .map-status.is-search button,
+    .map-status.is-empty button {
+        flex: none;
+        min-height: 44px;
+        padding: 0 8px;
+    }
+}
+
+@media (max-width: 768px) {
+    /* Notices sit beside the button stack, not over it. */
+    .map-notice {
+        top: 62px;
+        left: 64px;
+        right: 10px;
+        max-width: none;
+    }
+}
+
+/* Length: presets first; an exact range folds away behind "טווח אחר". */
+.custom-range > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-top: 4px;
+    color: var(--ink-2);
+    font-size: 14px;
+    cursor: pointer;
+    list-style: none;
+}
+.custom-range > summary::-webkit-details-marker { display: none; }
+.custom-range > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform .15s;
+}
+.custom-range[open] > summary::after { transform: rotate(-135deg); }
+
+/* "Did you mean" in the map's empty list. */
+.suggest-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 8px 0;
+}
+.suggest {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--stone-line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+.suggest:hover { border-color: var(--accent); }
+
+@media (max-width: 768px) {
+    /* Pinned between the edges, not centred on max-content: a long notice
+       wraps instead of widening the page. */
+    .map-notice {
+        left: 64px;
+        right: 10px;
+        width: auto;
+        max-width: none;
+        transform: none;
+    }
+}
+
+/* The sort select names itself ("מומלצים…"); its label stays for screen readers
+   only, so the switch and the sort share one row. */
+.sort-controls label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.list-controls { flex-wrap: nowrap; }
+.sort-controls select { max-width: 190px; }
+
+@media (min-width: 769px) {
+    /* The credits and scale sit right on the footer strip (35px), not under it... */
+    .leaflet-bottom { bottom: 35px; margin-bottom: 0; }
+    /* ...and the count pill just above the scale ruler. */
+    .map-status { bottom: 72px; }
+}
+
+/* Source chips wrap like the difficulty chips. */
+.source-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* The chosen range, in words, above the slider. */
+.range-label {
+    display: block;
+    margin: 4px 0 2px;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Scale marks: the track is stretched, so say where 5, 10, 15 km sit. */
+.range-ticks {
+    position: relative;
+    height: 16px;
+    margin: 0 11px 8px;
+    color: var(--ink-3);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+.range-ticks span {
+    position: absolute;
+    top: 0;
+    transform: translateX(50%);
 }
