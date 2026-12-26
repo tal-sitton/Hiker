@@ -11,6 +11,9 @@
     // A pick that couldn't be stored (private mode, full storage) is kept in
     // memory and wins over whatever storage still holds.
     var picked = null;
+    // Colours the phone's status bar (installed app) and Chrome's toolbar.
+    // Same values as --stone in tokens.css, and as each page's inline script.
+    var barColor = document.querySelector('meta[name="theme-color"]');
 
     function saved() {
         try { return localStorage.getItem('theme'); } catch (e) { return null; }
@@ -19,6 +22,7 @@
     function apply() {
         var choice = picked || saved();
         root.dataset.theme = choice === 'dark' ? 'dark' : 'light';
+        if (barColor) barColor.content = root.dataset.theme === 'dark' ? '#0c1922' : '#e4eef4';
         var label = root.dataset.theme === 'dark' ? 'מעבר למצב בהיר' : 'מעבר למצב כהה';
         document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
             button.setAttribute('aria-label', label);

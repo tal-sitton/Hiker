@@ -7,20 +7,24 @@
     <meta name="robots" content="noindex">
     <!-- GitHub Pages serves this file at whatever URL was missing, so every link here starts with "/" -->
     <link rel="icon" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#e4eef4">
     <script>
         (function () {
             var saved = null;
             try { saved = localStorage.getItem('theme'); } catch (e) {}
             var dark = saved === 'dark';
             document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            document.querySelector('meta[name="theme-color"]').content = dark ? '#0c1922' : '#e4eef4';
         })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;600;700&family=Secular+One&display=swap">
-    <link rel="stylesheet" href="/tokens.css?v=20261219-r26">
-    <link rel="stylesheet" href="/pages.css?v=20261219-r26">
-    <script src="/theme.js?v=20261219-r26" defer></script>
+    <link rel="stylesheet" href="/tokens.css?v=20261226-r28">
+    <link rel="stylesheet" href="/pages.css?v=20261226-r28">
+    <script src="/theme.js?v=20261226-r28" defer></script>
 </head>
 <body>
     <header class="site-header">

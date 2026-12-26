@@ -2,6 +2,8 @@
 <html lang="he" dir="rtl">
 <head>
     <link rel="icon" href="favicon.png" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>הייקר - מפת טיולים</title>
@@ -14,20 +16,22 @@
     <meta property="og:description" content="מפת טיולים אינטראקטיבית למציאת מסלולים בישראל">
     <meta property="og:image" content="https://hiker.sitton.dev/favicon.png">
 
+    <meta name="theme-color" content="#e4eef4">
     <script>
         (function () {
             var saved = null;
             try { saved = localStorage.getItem('theme'); } catch (e) {}
             var dark = saved === 'dark';
             document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            document.querySelector('meta[name="theme-color"]').content = dark ? '#0c1922' : '#e4eef4';
         })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;600;700&family=Secular+One&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
-    <link rel="stylesheet" href="tokens.css?v=20261219-r26">
-    <link rel="stylesheet" href="styles.css?v=20261219-r26">
+    <link rel="stylesheet" href="tokens.css?v=20261226-r28">
+    <link rel="stylesheet" href="styles.css?v=20261226-r28">
     <noscript><style>.map-fab, .map-panel, .sidebar, .map-status, .leaflet-control-container { display: none !important; }</style></noscript>
 </head>
 <body>
@@ -234,8 +238,8 @@
 
     <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.17/leaflet-maplibre-gl.js"></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-    <script src="theme.js?v=20261219-r26"></script>
-    <script src="script.js?v=20261219-r26"></script>
+    <script src="theme.js?v=20261226-r28"></script>
+    <script src="script.js?v=20261226-r28"></script>
 
     <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3ca74af770f24b49b0bff960d9214e72"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
