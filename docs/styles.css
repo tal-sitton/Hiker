@@ -1814,6 +1814,12 @@ footer a {
         font-size: 13px;
     }
 
+    /* The panel sits at the left edge here, so the menu, wider than its
+       button, opens rightwards. Past the left edge it would scroll the page. */
+    .map-style-menu {
+        inset-inline: auto 0;
+    }
+
     .map-style-menu [role="option"] {
         padding-block: 9px;
     }

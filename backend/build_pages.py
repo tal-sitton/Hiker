@@ -60,7 +60,7 @@ SOURCE_NAMES = {
 DIFFICULTY_ORDER = {"קל": 0, "בינוני": 1, "קשה": 2}
 
 LEAFLET_CSS = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
-ASSET_VERSION = "20261226-r27"
+ASSET_VERSION = "20261226-r28"
 
 # Shared with docs/index.html and docs/404.html: the theme is set before the
 # first paint, from the visitor's saved choice or the system setting.
