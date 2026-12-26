@@ -60,16 +60,18 @@ SOURCE_NAMES = {
 DIFFICULTY_ORDER = {"קל": 0, "בינוני": 1, "קשה": 2}
 
 LEAFLET_CSS = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
-ASSET_VERSION = "20261219-r26"
+ASSET_VERSION = "20261226-r27"
 
 # Shared with docs/index.html and docs/404.html: the theme is set before the
 # first paint, from the visitor's saved choice or the system setting.
-THEME_SCRIPT = """<script>
+THEME_SCRIPT = """<meta name="theme-color" content="#e4eef4">
+    <script>
         (function () {
             var saved = null;
             try { saved = localStorage.getItem('theme'); } catch (e) {}
             var dark = saved === 'dark';
             document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            document.querySelector('meta[name="theme-color"]').content = dark ? '#0c1922' : '#e4eef4';
         })();
     </script>"""
 
@@ -275,6 +277,8 @@ class Site:
     <meta property="og:url" content="{escape(canonical)}">
     <meta property="og:image" content="{self.base_url}/favicon.png">
     <link rel="icon" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
     {THEME_SCRIPT}
     {FONTS}
     <link rel="stylesheet" href="/tokens.css?v={ASSET_VERSION}">
